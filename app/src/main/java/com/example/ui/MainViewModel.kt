@@ -1040,23 +1040,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getUnifiedLogLines(): List<String> {
-        val list = mutableListOf<Triple<Long, String, String>>()
-        AppLogger.getRecentLines(1200).forEach { line ->
-            list.add(Triple(System.currentTimeMillis(), "APP", line))
-        }
-        terminalLogs.value.forEach { tl ->
+        return terminalLogs.value.map { tl ->
             val tsStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(tl.timestampMs))
-            list.add(Triple(tl.timestampMs, "OBD", "[$tsStr] [${tl.direction}] ${tl.text}"))
+            "[$tsStr] [${tl.direction}] ${tl.text}"
         }
-        DiagHistoryStore.getAllEntries().forEach { de ->
-            val tsStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(de.timestampMs))
-            list.add(Triple(de.timestampMs, "DIAG", "[$tsStr] [${de.type.name}] ${de.ecu}: ${de.summary}"))
-        }
-        savedTrips.value.forEach { tr ->
-            val tsStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(tr.startTimeMs))
-            list.add(Triple(tr.startTimeMs, "DIAG", "[$tsStr] [TRIP-SUMMARY] '${tr.title}' (${tr.vehicleName}): Duration ${tr.durationSec}s, Distance ${String.format(Locale.US, "%.2f", tr.distanceKm)} km, Avg Speed ${String.format(Locale.US, "%.1f", tr.avgSpeedKmh)} km/h, Max Speed ${tr.maxSpeedKmh} km/h"))
-        }
-        return list.sortedBy { it.first }.map { "[${it.second}] ${it.third}" }
     }
 
     fun saveUnifiedLog(context: Context): Result<File> = runCatching {

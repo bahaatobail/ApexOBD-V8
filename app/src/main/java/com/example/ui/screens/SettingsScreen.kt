@@ -115,7 +115,7 @@ fun SettingsScreen(
             containerColor = CockpitSurface,
             title = {
                 Text(
-                    "ApexOBD Unified Log (${unifiedLogLines.size} lines)",
+                    "OBD Terminal Log (${unifiedLogLines.size} lines)",
                     color = TextPrimary,
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -293,8 +293,8 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Rounded.BugReport, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(22.dp))
                             Column {
-                                Text("ApexOBD Unified Log", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                                Text("Merged App, Diagnostic, OBD Terminal & Trip Summary log", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                Text("OBD Terminal Log", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                                Text("Reads existing OBD terminal communication log", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                             }
                         }
                     }
