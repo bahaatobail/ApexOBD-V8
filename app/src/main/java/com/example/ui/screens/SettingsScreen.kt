@@ -92,49 +92,57 @@ fun SettingsScreen(
     diagHistorySummary: DiagHistorySummary,
     onUpdateSettings: (AppSettings) -> Unit,
     onToggleDemoMode: (Boolean) -> Unit,
-    onExportErrorLog: () -> Unit,
-    onClearErrorLog: () -> Unit,
-    onGetRecentLogLines: () -> List<String>,
-    onExportAiDiagMarkdown: () -> Unit,
-    onClearDiagHistory: () -> Unit,
+    onGetUnifiedLogLines: () -> List<String>,
+    onSaveUnifiedLog: () -> Result<java.io.File>,
+    onShareUnifiedLog: () -> Unit,
+    onClearUnifiedLog: () -> Unit,
     onClearCharts: () -> Unit,
     onResetGaugeLayout: () -> Unit,
+    onExportAiDiagMarkdown: () -> Unit,
+    onClearDiagHistory: () -> Unit,
     onBack: () -> Unit,
     onGoHome: () -> Unit,
     onOpenGarage: () -> Unit
 ) {
-    var showLogDialog by remember { mutableStateOf(false) }
-    var dialogLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var showUnifiedLogDialog by remember { mutableStateOf(false) }
+    var showClearConfirmDialog by remember { mutableStateOf(false) }
+    var unifiedLogLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var saveResultText by remember { mutableStateOf<String?>(null) }
 
-    if (showLogDialog) {
+    if (showUnifiedLogDialog) {
         AlertDialog(
-            onDismissRequest = { showLogDialog = false },
+            onDismissRequest = { showUnifiedLogDialog = false },
             containerColor = CockpitSurface,
             title = {
                 Text(
-                    "App Error & Event Log (${appLogSummary.totalEntries})",
+                    "ApexOBD Unified Log (${unifiedLogLines.size} lines)",
                     color = TextPrimary,
                     style = MaterialTheme.typography.titleMedium
                 )
             },
             text = {
-                if (dialogLines.isEmpty()) {
-                    Text("No events logged yet.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                if (unifiedLogLines.isEmpty()) {
+                    Text("No log entries yet.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 } else {
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 320.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .heightIn(max = 340.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        items(dialogLines) { line ->
-                            val isErr = line.contains("[ERR]") || line.contains("[CRASH]")
+                        items(unifiedLogLines) { line ->
+                            val color = when {
+                                line.contains("[APP]") -> NeonCyan
+                                line.contains("[DIAG]") -> NeonAmber
+                                line.contains("[OBD]") -> NeonEmerald
+                                else -> TextSecondary
+                            }
                             Text(
                                 text = line,
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 11.sp,
                                 lineHeight = 14.sp,
-                                color = if (isErr) NeonAmber else TextSecondary
+                                color = color
                             )
                         }
                     }
@@ -143,17 +151,42 @@ fun SettingsScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        showLogDialog = false
-                        onExportErrorLog()
+                        showUnifiedLogDialog = false
+                        onShareUnifiedLog()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
                 ) {
-                    Text("SHARE LOG", color = CockpitVoid, fontWeight = FontWeight.Bold)
+                    Text("SHARE", color = CockpitVoid, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showLogDialog = false }) {
+                TextButton(onClick = { showUnifiedLogDialog = false }) {
                     Text("CLOSE", color = TextSecondary)
+                }
+            }
+        )
+    }
+
+    if (showClearConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirmDialog = false },
+            containerColor = CockpitSurface,
+            title = { Text("Clear All Logs?", color = TextPrimary, style = MaterialTheme.typography.titleMedium) },
+            text = { Text("Are you sure you want to clear app logs, terminal logs, and diagnostic history? Saved trips will be preserved.", color = TextSecondary, style = MaterialTheme.typography.bodySmall) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showClearConfirmDialog = false
+                        onClearUnifiedLog()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = com.example.ui.theme.NeonCrimson)
+                ) {
+                    Text("CLEAR", color = CockpitVoid, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirmDialog = false }) {
+                    Text("CANCEL", color = TextSecondary)
                 }
             }
         )
@@ -242,10 +275,10 @@ fun SettingsScreen(
                 }
             }
 
-            // App Error & Event Log (for troubleshooting & sharing)
+            // ApexOBD Unified Log (Part 4)
             item {
                 GlassCard(
-                    borderColor = if (appLogSummary.errorCount > 0) NeonAmber.copy(alpha = 0.5f) else NeonEmerald.copy(alpha = 0.4f),
+                    borderColor = NeonCyan.copy(alpha = 0.5f),
                     contentPadding = 16.dp
                 ) {
                     Row(
@@ -258,31 +291,20 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(Icons.Rounded.BugReport, contentDescription = null, tint = if (appLogSummary.errorCount > 0) NeonAmber else NeonEmerald, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Rounded.BugReport, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(22.dp))
                             Column {
-                                Text("App Error & Event Log", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                                Text(
-                                    "Captures crashes, disconnects & export errors locally",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
-                                )
+                                Text("ApexOBD Unified Log", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                                Text("Merged App, Diagnostic, OBD Terminal & Trip Summary log", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                             }
                         }
-                        StatusPill(
-                            if (appLogSummary.errorCount > 0) "${appLogSummary.errorCount} ERR" else "${appLogSummary.totalEntries} OK",
-                            if (appLogSummary.errorCount > 0) NeonAmber else NeonEmerald,
-                            leadingDot = false
-                        )
                     }
-                    if (!appLogSummary.lastErrorPreview.isNullOrBlank()) {
+                    if (!saveResultText.isNullOrBlank()) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Latest: ${appLogSummary.lastErrorPreview}",
+                            text = saveResultText.orEmpty(),
                             fontFamily = JetBrainsMonoFontFamily,
                             fontSize = 11.sp,
-                            color = NeonAmber,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            color = NeonEmerald
                         )
                     }
                     Spacer(Modifier.height(10.dp))
@@ -292,31 +314,46 @@ fun SettingsScreen(
                     ) {
                         OutlinedButton(
                             onClick = {
-                                dialogLines = onGetRecentLogLines()
-                                showLogDialog = true
+                                unifiedLogLines = onGetUnifiedLogLines()
+                                showUnifiedLogDialog = true
                             },
                             border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.65f)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonCyan),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                            modifier = Modifier.weight(1f).height(48.dp).testTag("view_error_log_button")
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("view_unified_log_button")
                         ) {
                             Text("VIEW", maxLines = 1, softWrap = false, fontWeight = FontWeight.Bold)
                         }
+                        OutlinedButton(
+                            onClick = {
+                                val res = onSaveUnifiedLog()
+                                saveResultText = res.fold(
+                                    onSuccess = { "Saved to:\n${it.absolutePath}" },
+                                    onFailure = { "Error: ${it.message}" }
+                                )
+                            },
+                            border = BorderStroke(1.dp, NeonEmerald.copy(alpha = 0.65f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonEmerald),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("save_unified_log_button")
+                        ) {
+                            Text("SAVE", maxLines = 1, softWrap = false, fontWeight = FontWeight.Bold)
+                        }
                         Button(
-                            onClick = onExportErrorLog,
+                            onClick = onShareUnifiedLog,
                             colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                            modifier = Modifier.weight(1.2f).height(48.dp).testTag("export_error_log_button")
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("share_unified_log_button")
                         ) {
                             Icon(Icons.Rounded.Share, contentDescription = null, tint = CockpitVoid, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
+                            Spacer(Modifier.width(2.dp))
                             Text("SHARE", color = CockpitVoid, maxLines = 1, softWrap = false, fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
-                            onClick = onClearErrorLog,
+                            onClick = { showClearConfirmDialog = true },
                             border = BorderStroke(1.dp, NeonAmber.copy(alpha = 0.6f)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonAmber),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                             modifier = Modifier.weight(1f).height(48.dp)
                         ) {
                             Text("CLEAR", maxLines = 1, softWrap = false, fontWeight = FontWeight.Bold)

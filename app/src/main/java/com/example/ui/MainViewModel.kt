@@ -1059,18 +1059,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return list.sortedBy { it.first }.map { "[${it.second}] ${it.third}" }
     }
 
-    fun saveUnifiedLog(context: Context): Result<String> = runCatching {
+    fun saveUnifiedLog(context: Context): Result<File> = runCatching {
         val lines = getUnifiedLogLines()
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val fileName = "apexobd_log_$timestamp.txt"
         val content = lines.joinToString("\n")
-        val savedPaths = mutableListOf<String>()
 
         val downloadDir = File(android.os.Environment.getExternalStorageDirectory(), "Download/ApexOBD")
         if (!downloadDir.exists()) downloadDir.mkdirs()
         val primaryFile = File(downloadDir, fileName)
         primaryFile.writeText(content, Charsets.US_ASCII)
-        savedPaths.add(primaryFile.absolutePath)
 
         listOf("/storage/udisk", "/storage/udiskh", "/storage/udisk3").forEach { path ->
             val udiskDir = File(path, "ApexOBD")
@@ -1079,11 +1077,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (udiskDir.exists() && udiskDir.canWrite()) {
                     val usbFile = File(udiskDir, fileName)
                     usbFile.writeText(content, Charsets.US_ASCII)
-                    savedPaths.add(usbFile.absolutePath)
                 }
             }
         }
-        "Saved successfully to: " + savedPaths.joinToString(" | ")
+        primaryFile
+    }
+
+    fun shareUnifiedLog() {
+        viewModelScope.launch(Dispatchers.IO) {
+            saveUnifiedLog(getApplication()).onSuccess { file ->
+                ExportManager.shareFile(getApplication(), file, "text/plain", "ApexOBD Unified Log")
+            }.onFailure {
+                postToast("Share failed: ${it.message}")
+            }
+        }
     }
 
     fun clearUnifiedLog() {
