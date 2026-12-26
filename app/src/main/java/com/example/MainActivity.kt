@@ -16,11 +16,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -33,6 +36,9 @@ import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -43,11 +49,13 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -55,8 +63,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.AppLogger
 import com.example.data.DiagHistorySummary
@@ -496,8 +509,120 @@ private fun ApexObdApp(viewModel: MainViewModel) {
                             )
                         }
                     }
+
                 }
             }
+        }
+
+        val pendingPdf by viewModel.pendingPdfReport.collectAsStateWithLifecycle()
+        val pdfCtx = LocalContext.current
+        val pdfScope = rememberCoroutineScope()
+        var pdfSaveStatus by remember(pendingPdf) { mutableStateOf<String?>(null) }
+        var pdfSaveIsError by remember(pendingPdf) { mutableStateOf(false) }
+
+        fun doSavePdf(report: MainViewModel.PendingPdfReport) {
+            pdfSaveIsError = false
+            pdfSaveStatus = "Saving PDF..."
+            pdfScope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    viewModel.savePdfToStorage(pdfCtx, report.file)
+                }
+                res.fold(
+                    onSuccess = { msg ->
+                        pdfSaveIsError = false
+                        pdfSaveStatus = msg
+                    },
+                    onFailure = { err ->
+                        pdfSaveIsError = true
+                        pdfSaveStatus = "Save error: ${err.message ?: err.javaClass.simpleName}"
+                    }
+                )
+            }
+        }
+
+        val pdfPermLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            val report = pendingPdf
+            if (granted && report != null) {
+                doSavePdf(report)
+            } else {
+                pdfSaveIsError = true
+                pdfSaveStatus = "Storage permission denied — cannot write to /sdcard/Download/ApexOBD/."
+            }
+        }
+
+        pendingPdf?.let { report ->
+            AlertDialog(
+                onDismissRequest = { viewModel.dismissPendingPdf() },
+                containerColor = com.example.ui.theme.CockpitSurface,
+                title = {
+                    Text(
+                        report.title,
+                        color = com.example.ui.theme.TextPrimary,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "${report.file.name} (${report.file.length() / 1024} KB)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = com.example.ui.theme.TextSecondary
+                        )
+                        Text(
+                            "Save directly to /sdcard/Download/ApexOBD/ (and USB drive if attached) or share to another app.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = com.example.ui.theme.TextSecondary
+                        )
+                        if (!pdfSaveStatus.isNullOrBlank()) {
+                            Text(
+                                text = pdfSaveStatus.orEmpty(),
+                                fontFamily = com.example.ui.theme.JetBrainsMonoFontFamily,
+                                fontSize = 12.sp,
+                                color = if (pdfSaveIsError) com.example.ui.theme.NeonAmber else com.example.ui.theme.NeonEmerald
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+                                    val granted = ContextCompat.checkSelfPermission(
+                                        pdfCtx,
+                                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                    if (granted) doSavePdf(report)
+                                    else pdfPermLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                } else {
+                                    doSavePdf(report)
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = com.example.ui.theme.NeonEmerald),
+                            modifier = Modifier.height(48.dp).testTag("pdf_dialog_save_button")
+                        ) {
+                            Text("SAVE", color = com.example.ui.theme.CockpitVoid, fontWeight = FontWeight.Bold)
+                        }
+                        Button(
+                            onClick = { viewModel.sharePendingPdf(report) },
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                            modifier = Modifier.height(48.dp).testTag("pdf_dialog_share_button")
+                        ) {
+                            Text("SHARE", color = com.example.ui.theme.CockpitVoid, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { viewModel.dismissPendingPdf() },
+                        modifier = Modifier.height(48.dp)
+                    ) {
+                        Text("CLOSE", color = com.example.ui.theme.TextSecondary)
+                    }
+                }
+            )
         }
     }
 }
@@ -550,6 +675,9 @@ private fun ScreenHost(
                 onTriggerWot = viewModel::triggerWotLaunch,
                 onOpenDiagnostics = { viewModel.navigateTo(AppDestination.DIAGNOSTICS) },
                 onOpenSensors = { viewModel.navigateTo(AppDestination.SENSORS) },
+                onToggleMatchSpeedometer = { enabled ->
+                    viewModel.updateSettings(appSettings.copy(matchCarSpeedometer = enabled))
+                },
                 onRetryConnection = viewModel::retryConnection,
                 onOpenGarage = { viewModel.navigateTo(AppDestination.GARAGE) }
             )
@@ -585,6 +713,7 @@ private fun ScreenHost(
             AppDestination.TRIPS -> TripsScreen(
                 connection = connection,
                 telemetry = telemetry,
+                settings = appSettings,
                 recording = tripRecording,
                 accel = accelTimer,
                 trips = savedTrips,
@@ -630,6 +759,7 @@ private fun ScreenHost(
                     onOpenDiagnostics = { viewModel.navigateTo(AppDestination.DIAGNOSTICS) },
                     onOpenTerminal = { viewModel.navigateTo(AppDestination.TERMINAL) },
                     onOpenSettings = { viewModel.navigateTo(AppDestination.SETTINGS) },
+                    onSaveUnifiedLog = { viewModel.saveUnifiedLog(viewModel.getApplication()) },
                     onRetryConnection = viewModel::retryConnection,
                     onGoHome = { viewModel.navigateTo(AppDestination.COCKPIT) }
                 )
@@ -719,14 +849,14 @@ private fun ScreenHost(
                 diagHistorySummary = diagHistorySummary,
                 onUpdateSettings = viewModel::updateSettings,
                 onToggleDemoMode = viewModel::setDemoModeEnabled,
-                onGetUnifiedLogLines = viewModel::getUnifiedLogLines,
+                onExportErrorLog = viewModel::exportAppErrorLog,
                 onSaveUnifiedLog = { viewModel.saveUnifiedLog(viewModel.getApplication()) },
-                onShareUnifiedLog = viewModel::shareUnifiedLog,
-                onClearUnifiedLog = viewModel::clearUnifiedLog,
-                onClearCharts = viewModel::clearCharts,
-                onResetGaugeLayout = viewModel::resetGaugeOrder,
+                onClearErrorLog = viewModel::clearAppErrorLog,
+                onGetRecentLogLines = { viewModel.getUnifiedLogLines().takeLast(500) },
                 onExportAiDiagMarkdown = viewModel::exportAiDiagnosticMarkdown,
                 onClearDiagHistory = viewModel::clearDiagHistory,
+                onClearCharts = viewModel::clearCharts,
+                onResetGaugeLayout = viewModel::resetGaugeOrder,
                 onBack = { viewModel.navigateTo(AppDestination.MENU) },
                 onGoHome = { viewModel.navigateTo(AppDestination.COCKPIT) },
                 onOpenGarage = { viewModel.navigateTo(AppDestination.GARAGE) }

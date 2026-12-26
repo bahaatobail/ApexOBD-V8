@@ -151,7 +151,8 @@ object AppLogger {
                     line.contains("] [WARN]") -> LogLevel.WARN
                     else -> LogLevel.INFO
                 }
-                recentEntries.addLast(AppLogEntry(System.currentTimeMillis(), lvl, "LOG", line))
+                val parsedTs = parseTimestampMs(line) ?: System.currentTimeMillis()
+                recentEntries.addLast(AppLogEntry(parsedTs, lvl, "LOG", line))
             }
             _summary.value = AppLogSummary(
                 totalEntries = totalCount,
@@ -177,6 +178,38 @@ object AppLogger {
                 if (entry.source == "LOG") entry.message else entry.formatLine()
             }.reversed()
         }
+    }
+
+    /** Returns up to [limit] persisted/in-memory APP log entries with real timestamps, oldest first. */
+    fun getEntriesChronological(limit: Int = MAX_LINES): List<Pair<Long, String>> {
+        synchronized(lock) {
+            val fileLines = runCatching {
+                logFile?.takeIf { it.exists() }?.readLines()?.takeLast(limit)
+            }.getOrNull()
+            val lines = if (!fileLines.isNullOrEmpty()) {
+                fileLines
+            } else {
+                recentEntries.toList().takeLast(limit).map { entry ->
+                    if (entry.source == "LOG") entry.message else entry.formatLine()
+                }
+            }
+            var fallbackTs = 0L
+            return lines.map { line ->
+                val ts = parseTimestampMs(line) ?: fallbackTs
+                fallbackTs = ts
+                ts to line
+            }
+        }
+    }
+
+    fun parseTimestampMs(line: String): Long? {
+        if (line.length < 25 || line[0] != '[') return null
+        val endIdx = line.indexOf(']')
+        if (endIdx < 20) return null
+        val tsPart = line.substring(1, endIdx)
+        return runCatching {
+            SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).parse(tsPart)?.time
+        }.getOrNull()
     }
 
     fun clear() {

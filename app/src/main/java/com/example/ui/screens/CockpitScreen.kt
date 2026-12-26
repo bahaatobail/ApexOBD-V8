@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -76,6 +78,7 @@ import com.example.ui.components.RadialMiniGauge
 import com.example.ui.components.RpmTachometer
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
+import com.example.ui.theme.ApexObdTheme
 import com.example.ui.theme.CockpitSurfaceElevated
 import com.example.ui.theme.CockpitVoid
 import com.example.ui.theme.JetBrainsMonoFontFamily
@@ -103,6 +106,7 @@ fun CockpitScreen(
     onTriggerWot: () -> Unit,
     onOpenDiagnostics: () -> Unit,
     onOpenSensors: () -> Unit = {},
+    onToggleMatchSpeedometer: (Boolean) -> Unit = {},
     onRetryConnection: () -> Unit,
     onOpenGarage: () -> Unit
 ) {
@@ -146,17 +150,22 @@ fun CockpitScreen(
     ) {
         val isLandscape = maxWidth > maxHeight
         if (isLandscape) {
+            var editPage by remember { mutableStateOf(0) }
+            val pageSize = 6
+            val totalEditPages = ((gaugeOrder.size + pageSize - 1) / pageSize).coerceAtLeast(1)
+            val safeEditPage = editPage.coerceIn(0, totalEditPages - 1)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(8.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 CockpitTopBar(
-                    title = "ApexOBD Cockpit",
-                    subtitle = "${profile.yearRange} ${profile.name}",
+                    title = "ApexOBD",
+                    subtitle = profile.name,
                     connection = connection,
                     onConnectionClick = onOpenGarage,
+                    compact = true,
                     trailingAction = {
                         Box(
                             modifier = Modifier
@@ -171,12 +180,12 @@ fun CockpitScreen(
                                 border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.5f))
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Icon(Icons.Rounded.FlipToFront, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(12.dp))
-                                    Text("HUD", fontFamily = JetBrainsMonoFontFamily, fontWeight = FontWeight.Bold, fontSize = 9.sp, color = NeonCyan)
+                                    Icon(Icons.Rounded.FlipToFront, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(13.dp))
+                                    Text("HUD", fontFamily = JetBrainsMonoFontFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = NeonCyan)
                                 }
                             }
                         }
@@ -199,7 +208,7 @@ fun CockpitScreen(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Icon(Icons.Rounded.Warning, contentDescription = null, tint = NeonAmber, modifier = Modifier.size(14.dp))
-                                Text("$dtcCount Fault Code(s) Detected — Tap to Inspect", style = MaterialTheme.typography.labelSmall, color = NeonAmber, fontWeight = FontWeight.Bold)
+                                Text("$dtcCount Fault Code(s) Detected — Tap to Inspect", style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = NeonAmber, fontWeight = FontWeight.Bold)
                             }
                             StatusPill("VIEW", NeonAmber, leadingDot = false)
                         }
@@ -227,13 +236,15 @@ fun CockpitScreen(
                                     milOn = telemetry.milOn,
                                     isLive = connection.status == ConnectionStatus.CONNECTED && connection.isDataLive,
                                     speedUnit = if (imperial) "MPH" else "KM/H",
-                                    shiftAlertEnabled = settings.shiftAlertEnabled
+                                    shiftAlertEnabled = settings.shiftAlertEnabled,
+                                    fillAvailableHeight = true,
+                                    modifier = Modifier.weight(1f).fillMaxWidth()
                                 )
 
                                 if (connection.transportType == TransportType.SIMULATOR && connection.status == ConnectionStatus.CONNECTED) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         listOf(
@@ -244,24 +255,31 @@ fun CockpitScreen(
                                         ).forEach { (mode, label) ->
                                             val selected = simDriveMode == mode
                                             Surface(
-                                                modifier = Modifier.weight(1f).clickable { onSetDriveMode(mode) },
-                                                shape = RoundedCornerShape(6.dp),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .minimumInteractiveComponentSize()
+                                                    .height(48.dp)
+                                                    .clickable { onSetDriveMode(mode) },
+                                                shape = RoundedCornerShape(8.dp),
                                                 color = if (selected) NeonCyan.copy(alpha = 0.2f) else CockpitSurfaceElevated,
                                                 border = BorderStroke(1.dp, if (selected) NeonCyan else Color.Transparent)
                                             ) {
-                                                Box(modifier = Modifier.padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-                                                    Text(label, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, color = if (selected) NeonCyan else TextSecondary, fontWeight = FontWeight.Bold)
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Text(label, fontSize = 12.sp, color = if (selected) NeonCyan else TextSecondary, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                                 }
                                             }
                                         }
                                         Surface(
-                                            modifier = Modifier.clickable(onClick = onTriggerWot),
-                                            shape = RoundedCornerShape(6.dp),
+                                            modifier = Modifier
+                                                .minimumInteractiveComponentSize()
+                                                .height(48.dp)
+                                                .clickable(onClick = onTriggerWot),
+                                            shape = RoundedCornerShape(8.dp),
                                             color = NeonAmber.copy(alpha = 0.2f),
                                             border = BorderStroke(1.dp, NeonAmber)
                                         ) {
-                                            Box(modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
-                                                Text("WOT", style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, color = NeonAmber, fontWeight = FontWeight.Bold)
+                                            Box(modifier = Modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                                                Text("WOT", fontSize = 12.sp, color = NeonAmber, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                             }
                                         }
                                     }
@@ -271,96 +289,255 @@ fun CockpitScreen(
                     }
 
                     Column(
-                        modifier = Modifier.fillMaxHeight().weight(0.55f),
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(0.55f),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            RadialMiniGauge(
-                                label = "COOLANT TEMP",
-                                valueText = if (showNaForMissing && "0105" !in telemetry.updatedPids) "N/A" else "$displayCoolant",
-                                unit = tempUnit,
-                                value = telemetry.coolantTempC.toFloat(),
-                                minValue = 20f,
-                                maxValue = 120f,
-                                accentColor = coolantColor,
-                                modifier = Modifier.weight(1f)
-                            )
-                            RadialMiniGauge(
-                                label = "BATTERY BUS",
-                                valueText = if (showNaForMissing && "ATRV" !in telemetry.updatedPids && "0142" !in telemetry.updatedPids) "N/A" else String.format(Locale.US, "%.1f", telemetry.batteryVoltage),
-                                unit = "VOLTS",
-                                value = telemetry.batteryVoltage,
-                                minValue = 10.5f,
-                                maxValue = 15.5f,
-                                accentColor = voltageColor,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-
-                        BoostLoadBar(
-                            loadPct = telemetry.engineLoadPct,
-                            boostBar = telemetry.boostBar,
-                            throttlePct = telemetry.throttlePct,
-                            useImperial = imperial
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                modifier = Modifier.weight(1f).height(34.dp).clickable { editMode = !editMode },
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (editMode) NeonCyan.copy(alpha = 0.25f) else CockpitSurfaceElevated,
-                                border = BorderStroke(1.dp, if (editMode) NeonCyan else TextMuted.copy(alpha = 0.4f))
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(Icons.Rounded.DashboardCustomize, contentDescription = null, tint = if (editMode) NeonCyan else TextSecondary, modifier = Modifier.size(12.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(if (editMode) "DONE" else "EDIT", style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (editMode) NeonCyan else TextSecondary)
-                                }
-                            }
-
-                            Surface(
-                                modifier = Modifier.weight(1f).height(34.dp).clickable(onClick = onOpenSensors),
-                                shape = RoundedCornerShape(8.dp),
-                                color = CockpitSurfaceElevated,
-                                border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.4f))
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    Text("ALL SENSORS", style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = NeonCyan)
-                                }
-                            }
-                        }
-
-                        val firstSixGauges = gaugeOrder.take(6).chunked(3)
-                        firstSixGauges.forEachIndexed { rowIdx, rowGauges ->
+                        if (editMode) {
+                            // Dedicated paged reorder panel so EVERY tile in gaugeOrder can be moved without scrolling
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .clickable { editMode = false; editPage = 0 },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = NeonCyan.copy(alpha = 0.25f),
+                                    border = BorderStroke(1.dp, NeonCyan)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(Icons.Rounded.DashboardCustomize, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("DONE REORDERING", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NeonCyan, maxLines = 1, softWrap = false)
+                                    }
+                                }
+                            }
+
+                            val startIdx = safeEditPage * pageSize
+                            val pageGauges = gaugeOrder.drop(startIdx).take(pageSize).chunked(3)
+                            Column(
+                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                pageGauges.forEachIndexed { rowIdx, rowGauges ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().weight(1f),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        rowGauges.forEachIndexed { colIdx, gaugeId ->
+                                            val globalIdx = startIdx + rowIdx * 3 + colIdx
+                                            DraggableKpiTile(
+                                                id = gaugeId,
+                                                telemetry = telemetry,
+                                                imperial = imperial,
+                                                showNaForMissing = showNaForMissing,
+                                                index = globalIdx,
+                                                total = gaugeOrder.size,
+                                                editMode = true,
+                                                onSwap = { delta -> onMoveGauge(globalIdx, (globalIdx + delta).coerceIn(0, gaugeOrder.lastIndex)) },
+                                                modifier = Modifier.weight(1f).fillMaxHeight()
+                                            )
+                                        }
+                                        repeat(3 - rowGauges.size) {
+                                            Spacer(Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (totalEditPages > 1) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                            .clickable(enabled = safeEditPage > 0) { editPage = (safeEditPage - 1).coerceAtLeast(0) },
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = CockpitSurfaceElevated,
+                                        border = BorderStroke(1.dp, if (safeEditPage > 0) NeonCyan else TextMuted.copy(alpha = 0.3f))
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text("PREV", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (safeEditPage > 0) NeonCyan else TextMuted)
+                                        }
+                                    }
+                                    Text(
+                                        text = "PAGE ${safeEditPage + 1} / $totalEditPages",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextSecondary,
+                                        modifier = Modifier.padding(horizontal = 8.dp)
+                                    )
+                                    Surface(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                            .clickable(enabled = safeEditPage < totalEditPages - 1) { editPage = (safeEditPage + 1).coerceAtMost(totalEditPages - 1) },
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = CockpitSurfaceElevated,
+                                        border = BorderStroke(1.dp, if (safeEditPage < totalEditPages - 1) NeonCyan else TextMuted.copy(alpha = 0.3f))
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text("NEXT", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (safeEditPage < totalEditPages - 1) NeonCyan else TextMuted)
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().weight(0.95f),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                rowGauges.forEachIndexed { colIdx, gaugeId ->
-                                    val globalIdx = rowIdx * 3 + colIdx
-                                    DraggableKpiTile(
-                                        id = gaugeId,
-                                        telemetry = telemetry,
-                                        imperial = imperial,
-                                        showNaForMissing = showNaForMissing,
-                                        index = globalIdx,
-                                        total = gaugeOrder.size,
-                                        editMode = editMode,
-                                        onSwap = { delta -> onMoveGauge(globalIdx, (globalIdx + delta).coerceIn(0, gaugeOrder.lastIndex)) },
-                                        modifier = Modifier.weight(1f)
-                                    )
+                                RadialMiniGauge(
+                                    label = "COOLANT",
+                                    valueText = if (showNaForMissing && "0105" !in telemetry.updatedPids) "N/A" else "$displayCoolant",
+                                    unit = tempUnit,
+                                    value = telemetry.coolantTempC.toFloat(),
+                                    minValue = 20f,
+                                    maxValue = 120f,
+                                    accentColor = coolantColor,
+                                    compact = true,
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                )
+                                RadialMiniGauge(
+                                    label = "BATTERY",
+                                    valueText = if (showNaForMissing && "ATRV" !in telemetry.updatedPids && "0142" !in telemetry.updatedPids) "N/A" else String.format(Locale.US, "%.1f", telemetry.batteryVoltage),
+                                    unit = "VOLTS",
+                                    value = telemetry.batteryVoltage,
+                                    minValue = 10.5f,
+                                    maxValue = 15.5f,
+                                    accentColor = voltageColor,
+                                    compact = true,
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                )
+                            }
+
+                            BoostLoadBar(
+                                loadPct = telemetry.engineLoadPct,
+                                boostBar = telemetry.boostBar,
+                                throttlePct = telemetry.throttlePct,
+                                useImperial = imperial,
+                                compact = true
+                            )
+
+                            // Compact single row: small EDIT, small ALL SENSORS, and +5 km/h speedometer switch
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("cockpit_edit_button")
+                                        .clickable { editMode = true; editPage = 0 },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = CockpitSurfaceElevated,
+                                        border = BorderStroke(1.dp, TextMuted.copy(alpha = 0.45f))
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.DashboardCustomize, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
+                                            Text("EDIT", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextSecondary, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("cockpit_all_sensors_button")
+                                        .clickable(onClick = onOpenSensors),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = CockpitSurfaceElevated,
+                                        border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.45f))
+                                    ) {
+                                        Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                                            Text("SENSORS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NeonCyan, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
+
+                                Spacer(Modifier.weight(1f))
+
+                                Box(
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("cockpit_speed_offset_toggle")
+                                        .clickable { onToggleMatchSpeedometer(!settings.matchCarSpeedometer) },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(999.dp),
+                                        color = if (settings.matchCarSpeedometer) NeonEmerald.copy(alpha = 0.22f) else CockpitSurfaceElevated,
+                                        border = BorderStroke(1.dp, if (settings.matchCarSpeedometer) NeonEmerald else TextMuted.copy(alpha = 0.45f))
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Rounded.Speed,
+                                                contentDescription = "Match car speedometer +5 km/h",
+                                                tint = if (settings.matchCarSpeedometer) NeonEmerald else TextSecondary,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Text(
+                                                if (settings.matchCarSpeedometer) "SPD +5 ON" else "SPD +5 OFF",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (settings.matchCarSpeedometer) NeonEmerald else TextSecondary,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            val firstSixGauges = gaugeOrder.take(6).chunked(3)
+                            firstSixGauges.forEachIndexed { rowIdx, rowGauges ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().weight(0.72f),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    rowGauges.forEachIndexed { colIdx, gaugeId ->
+                                        val globalIdx = rowIdx * 3 + colIdx
+                                        DraggableKpiTile(
+                                            id = gaugeId,
+                                            telemetry = telemetry,
+                                            imperial = imperial,
+                                            showNaForMissing = showNaForMissing,
+                                            index = globalIdx,
+                                            total = gaugeOrder.size,
+                                            editMode = false,
+                                            compact = true,
+                                            onSwap = { delta -> onMoveGauge(globalIdx, (globalIdx + delta).coerceIn(0, gaugeOrder.lastIndex)) },
+                                            modifier = Modifier.weight(1f).fillMaxHeight()
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -403,7 +580,7 @@ fun CockpitScreen(
                                     "HUD",
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     color = NeonCyan
                                 )
                             }
@@ -725,6 +902,7 @@ private fun DraggableKpiTile(
     index: Int,
     total: Int,
     editMode: Boolean,
+    compact: Boolean = false,
     onSwap: (delta: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -835,55 +1013,63 @@ private fun DraggableKpiTile(
                 )
             },
         borderColor = if (dragging || editMode) NeonCyan.copy(alpha = 0.6f) else accent.copy(alpha = 0.28f),
-        cornerRadius = 16.dp,
-        contentPadding = 12.dp
+        cornerRadius = if (compact) 12.dp else 16.dp,
+        contentPadding = if (compact) 8.dp else 12.dp
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = if (compact) Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
+            verticalArrangement = if (compact) Arrangement.Center else Arrangement.Top
         ) {
             Row(
-                modifier = Modifier.weight(1f).padding(end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(icon, contentDescription = id.title, tint = displayAccent, modifier = Modifier.size(16.dp))
-                Text(
-                    id.title,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(
+                    modifier = Modifier.weight(1f).padding(end = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(icon, contentDescription = id.title, tint = displayAccent, modifier = Modifier.size(if (compact) 15.dp else 16.dp))
+                    Text(
+                        id.title,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontSize = if (compact) 12.sp else 12.sp,
+                        fontWeight = if (compact) FontWeight.SemiBold else FontWeight.Medium,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (editMode) {
+                    Icon(Icons.Rounded.DragIndicator, contentDescription = "Drag handle", tint = NeonCyan, modifier = Modifier.size(16.dp))
+                }
             }
-            if (editMode) {
-                Icon(Icons.Rounded.DragIndicator, contentDescription = "Drag handle", tint = NeonCyan, modifier = Modifier.size(16.dp))
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = valueText,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 26.sp,
-                color = if (hasLiveValue) TextPrimary else TextMuted,
-                maxLines = 1,
-                softWrap = false
-            )
-            if (hasLiveValue) {
+            Spacer(Modifier.height(if (compact) 2.dp else 6.dp))
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 Text(
-                    text = unitLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = displayAccent,
+                    text = valueText,
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (compact) 26.sp else 26.sp,
+                    color = if (hasLiveValue) TextPrimary else TextMuted,
                     maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.padding(bottom = 4.dp)
+                    softWrap = false
                 )
+                if (hasLiveValue) {
+                    Text(
+                        text = unitLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 12.sp,
+                        color = displayAccent,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(bottom = 3.dp)
+                    )
+                }
             }
         }
         if (editMode) {
@@ -918,10 +1104,10 @@ private fun DraggableKpiTile(
     }
 }
 
-@Preview(widthDp = 1024, heightDp = 600, name = "Cockpit Screen Landscape 1024x600")
+@Preview(widthDp = 930, heightDp = 550, name = "Cockpit Screen Landscape 930x550")
 @Composable
 fun CockpitScreenLandscapePreview() {
-    MaterialTheme {
+    ApexObdTheme {
         CockpitScreen(
             connection = ObdConnectionState(status = ConnectionStatus.CONNECTED, transportType = TransportType.SIMULATOR, endpointLabel = "Simulator", packetsReceived = 42, isDataLive = true),
             telemetry = TelemetrySnapshot(rpm = 2500, speedKmh = 60, coolantTempC = 90, batteryVoltage = 14.2f, engineLoadPct = 45f),

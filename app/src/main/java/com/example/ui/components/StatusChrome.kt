@@ -259,14 +259,20 @@ fun CockpitTopBar(
     onConnectionClick: () -> Unit,
     modifier: Modifier = Modifier,
     onHomeClick: (() -> Unit)? = null,
+    compact: Boolean = false,
     trailingAction: @Composable (() -> Unit)? = null
 ) {
     val (statusColor, statusLabel, isPulsing) = connectionVisuals(connection)
+    val iconBoxSize = if (compact) 30.dp else 38.dp
+    val iconSize = if (compact) 16.dp else 20.dp
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(
+                horizontal = if (compact) 8.dp else 14.dp,
+                vertical = if (compact) 2.dp else 10.dp
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -284,59 +290,85 @@ fun CockpitTopBar(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(11.dp))
+                            .size(iconBoxSize)
+                            .clip(RoundedCornerShape(9.dp))
                             .background(NeonCyan.copy(alpha = 0.16f))
-                            .border(1.dp, NeonCyan.copy(alpha = 0.45f), RoundedCornerShape(11.dp)),
+                            .border(1.dp, NeonCyan.copy(alpha = 0.45f), RoundedCornerShape(9.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Home,
                             contentDescription = "Go Home to Cockpit",
                             tint = NeonCyan,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(iconSize)
                         )
                     }
                 }
             } else {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(11.dp))
+                        .size(iconBoxSize)
+                        .clip(RoundedCornerShape(9.dp))
                         .background(NeonCyan.copy(alpha = 0.14f))
-                        .border(1.dp, NeonCyan.copy(alpha = 0.35f), RoundedCornerShape(11.dp)),
+                        .border(1.dp, NeonCyan.copy(alpha = 0.35f), RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Speed,
                         contentDescription = "ApexOBD",
                         tint = NeonCyan,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(iconSize)
                     )
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 18.sp),
-                    color = TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
+            if (compact) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                        color = TextPrimary,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (subtitle.isNotBlank()) {
+                        Text(
+                            text = "· $subtitle",
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                            color = TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            } else {
+                Column {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 18.sp),
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -351,7 +383,10 @@ fun CockpitTopBar(
                     border = BorderStroke(1.dp, statusColor.copy(alpha = 0.50f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(
+                            horizontal = if (compact) 8.dp else 9.dp,
+                            vertical = if (compact) 3.dp else 5.dp
+                        ),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -360,7 +395,7 @@ fun CockpitTopBar(
                             text = statusLabel,
                             fontFamily = JetBrainsMonoFontFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
+                            fontSize = if (compact) 11.sp else 10.sp,
                             color = statusColor,
                             maxLines = 1
                         )

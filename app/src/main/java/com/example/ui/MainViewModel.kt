@@ -237,6 +237,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _statusToast = MutableStateFlow<String?>(null)
     val statusToast: StateFlow<String?> = _statusToast.asStateFlow()
 
+    data class PendingPdfReport(val file: File, val title: String)
+    private val _pendingPdfReport = MutableStateFlow<PendingPdfReport?>(null)
+    val pendingPdfReport: StateFlow<PendingPdfReport?> = _pendingPdfReport.asStateFlow()
+
     private val _discoveredDevices = MutableStateFlow<List<DiscoveredObdDevice>>(emptyList())
     val discoveredDevices: StateFlow<List<DiscoveredObdDevice>> = _discoveredDevices.asStateFlow()
 
@@ -292,8 +296,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             connectionState.collect { state ->
                 if (state.status == ConnectionStatus.CONNECTED && state.transportType == TransportType.BLUETOOTH_CLASSIC) {
-                    val addr = state.endpointLabel.takeIf { it.contains(":") } ?: settingsStore.loadSavedBluetoothAddress()
-                    if (addr.isNotBlank()) {
+                    val rawAddr = state.endpointLabel.trim().uppercase()
+                    val addr = rawAddr.takeIf { BluetoothAdapter.checkBluetoothAddress(it) }
+                        ?: settingsStore.loadSavedBluetoothAddress()
+                    if (addr.isNotBlank() && BluetoothAdapter.checkBluetoothAddress(addr)) {
                         settingsStore.saveSavedBluetoothAddress(addr)
                     }
                 }
@@ -305,45 +311,61 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope.launch(Dispatchers.IO) {
                 var adapter = resolveBtAdapter(getApplication())
                 while (adapter == null || !adapter.isEnabled) {
-                    delay(1500L)
-                    adapter = resolveBtAdapter(getApplication())
-                    if (userDisconnected || connectionState.value.status == ConnectionStatus.CONNECTED || connectionState.value.status == ConnectionStatus.CONNECTING) {
+                    if (userDisconnected || _appSettings.value.demoModeEnabled) {
                         return@launch
                     }
+                    val st = connectionState.value.status
+                    if (st == ConnectionStatus.CONNECTED || st == ConnectionStatus.CONNECTING || st == ConnectionStatus.INITIALIZING) {
+                        return@launch
+                    }
+                    delay(1500L)
+                    adapter = resolveBtAdapter(getApplication())
                 }
 
                 for (attempt in 1..3) {
-                    if (userDisconnected) break
-                    if (connectionState.value.status == ConnectionStatus.CONNECTED || connectionState.value.status == ConnectionStatus.CONNECTING || connectionState.value.status == ConnectionStatus.INITIALIZING) {
+                    if (userDisconnected || _appSettings.value.demoModeEnabled) break
+                    val currentStatus = connectionState.value.status
+                    if (currentStatus == ConnectionStatus.CONNECTED ||
+                        currentStatus == ConnectionStatus.CONNECTING ||
+                        currentStatus == ConnectionStatus.INITIALIZING
+                    ) {
                         break
                     }
-                    val savedAddr = settingsStore.loadSavedBluetoothAddress()
-                    val targetAddr = if (savedAddr.isNotBlank()) {
+                    val savedAddr = settingsStore.loadSavedBluetoothAddress().trim().uppercase()
+                    val targetAddr = if (savedAddr.isNotBlank() && BluetoothAdapter.checkBluetoothAddress(savedAddr)) {
                         savedAddr
                     } else {
                         val paired = BluetoothDeviceDiscovery.getPairedClassicDevices(getApplication()).getOrNull().orEmpty()
-                        val obdDev = paired.firstOrNull { it.name.uppercase().contains("OBDII") || it.name.uppercase().contains("OBD") }
-                        obdDev?.address ?: paired.firstOrNull()?.address.orEmpty()
+                        val obdDev = paired.firstOrNull { it.name.equals("OBDII", ignoreCase = true) }
+                            ?: paired.firstOrNull { it.name.uppercase().contains("OBDII") }
+                        obdDev?.address.orEmpty()
+                    }
+                    if (targetAddr.isBlank()) {
+                        AppLogger.info("APP", "Auto-connect skipped: no saved adapter and no paired device named OBDII")
+                        break
                     }
 
                     AppLogger.info("APP", "Auto-connect attempt $targetAddr (attempt $attempt/3)")
                     connectAdapter(TransportType.BLUETOOTH_CLASSIC, targetAddr)
 
                     val startWait = System.currentTimeMillis()
-                    while (System.currentTimeMillis() - startWait < 6000L) {
-                        if (connectionState.value.status == ConnectionStatus.CONNECTED) {
-                            if (targetAddr.isNotBlank()) {
+                    while (true) {
+                        val elapsed = System.currentTimeMillis() - startWait
+                        val st = connectionState.value.status
+                        val maxWait = if (st == ConnectionStatus.INITIALIZING) 18000L else 12000L
+                        if (st == ConnectionStatus.CONNECTED) {
+                            if (BluetoothAdapter.checkBluetoothAddress(targetAddr)) {
                                 settingsStore.saveSavedBluetoothAddress(targetAddr)
                             }
                             return@launch
                         }
-                        if (connectionState.value.status == ConnectionStatus.ERROR) {
+                        if (st == ConnectionStatus.ERROR || userDisconnected || _appSettings.value.demoModeEnabled || elapsed >= maxWait) {
                             break
                         }
                         delay(200L)
                     }
 
-                    if (attempt < 3) {
+                    if (attempt < 3 && !userDisconnected && !_appSettings.value.demoModeEnabled) {
                         delay(5000L)
                     }
                 }
@@ -1040,41 +1062,117 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getUnifiedLogLines(): List<String> {
-        return terminalLogs.value.map { tl ->
-            val tsStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(tl.timestampMs))
-            "[$tsStr] [${tl.direction}] ${tl.text}"
+        val list = mutableListOf<Triple<Long, String, String>>()
+        AppLogger.getEntriesChronological(1200).forEach { (ts, line) ->
+            list.add(Triple(ts, "APP", line))
         }
+        terminalLogs.value.forEach { tl ->
+            val tsStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(tl.timestampMs))
+            list.add(Triple(tl.timestampMs, "OBD", "[$tsStr] [${tl.direction}] ${tl.text}"))
+        }
+        DiagHistoryStore.getAllEntries().forEach { de ->
+            val tsStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(de.timestampMs))
+            list.add(Triple(de.timestampMs, "DIAG", "[$tsStr] [${de.type.name}] ${de.ecu}: ${de.summary}"))
+        }
+        savedTrips.value.forEach { tr ->
+            val tsStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(tr.startTimeMs))
+            list.add(Triple(tr.startTimeMs, "DIAG", "[$tsStr] [TRIP-SUMMARY] '${tr.title}' (${tr.vehicleName}): Duration ${tr.durationSec}s, Distance ${String.format(Locale.US, "%.2f", tr.distanceKm)} km, Avg Speed ${String.format(Locale.US, "%.1f", tr.avgSpeedKmh)} km/h, Max Speed ${tr.maxSpeedKmh} km/h"))
+        }
+        return list.sortedBy { it.first }.map { "[${it.second}] ${it.third}" }
     }
 
-    fun saveUnifiedLog(context: Context): Result<File> = runCatching {
+    /**
+     * Writes apexobd_log_yyyyMMdd_HHmmss.txt (UTF-8) to /sdcard/Download/ApexOBD/ and any mounted
+     * head-unit USB drive (/storage/udisk, /storage/udiskh, /storage/udisk3 -> ApexOBD/).
+     * Returns the full list of saved paths, or an exact error if nothing could be written.
+     */
+    fun saveUnifiedLog(context: Context): Result<String> = runCatching {
         val lines = getUnifiedLogLines()
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val fileName = "apexobd_log_$timestamp.txt"
-        val content = lines.joinToString("\n")
+        val content = lines.joinToString("\n").ifBlank { "(No log entries recorded yet.)\n" }
+        val savedPaths = mutableListOf<String>()
+        val errors = mutableListOf<String>()
 
-        val downloadDir = File(android.os.Environment.getExternalStorageDirectory(), "Download/ApexOBD")
-        if (!downloadDir.exists()) downloadDir.mkdirs()
-        val primaryFile = File(downloadDir, fileName)
-        primaryFile.writeText(content, Charsets.US_ASCII)
-
-        listOf("/storage/udisk", "/storage/udiskh", "/storage/udisk3").forEach { path ->
-            val udiskDir = File(path, "ApexOBD")
-            runCatching {
-                if (!udiskDir.exists()) udiskDir.mkdirs()
-                if (udiskDir.exists() && udiskDir.canWrite()) {
-                    val usbFile = File(udiskDir, fileName)
-                    usbFile.writeText(content, Charsets.US_ASCII)
+        // 1. Primary target: /sdcard/Download/ApexOBD/
+        val primaryDir = File(android.os.Environment.getExternalStorageDirectory(), "Download/ApexOBD")
+        runCatching {
+            if (!primaryDir.exists() && !primaryDir.mkdirs()) {
+                throw java.io.IOException("Could not create ${primaryDir.absolutePath}")
+            }
+            val primaryFile = File(primaryDir, fileName)
+            primaryFile.writeText(content, Charsets.UTF_8)
+            savedPaths.add(primaryFile.absolutePath)
+        }.onFailure { err ->
+            errors.add("${primaryDir.absolutePath}: ${err.message ?: err.javaClass.simpleName}")
+            // Scoped-storage fallback on Android 10+ if public Download isn't writable
+            context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)?.let { extDownloads ->
+                runCatching {
+                    val appLogDir = File(extDownloads, "ApexOBD")
+                    if (!appLogDir.exists()) appLogDir.mkdirs()
+                    val fallbackFile = File(appLogDir, fileName)
+                    fallbackFile.writeText(content, Charsets.UTF_8)
+                    savedPaths.add(fallbackFile.absolutePath)
+                }.onFailure { fbErr ->
+                    errors.add("${extDownloads.absolutePath}/ApexOBD: ${fbErr.message ?: fbErr.javaClass.simpleName}")
                 }
             }
         }
-        primaryFile
+
+        // 2. Also write to any mounted USB drive under ApexOBD/
+        listOf("/storage/udisk", "/storage/udiskh", "/storage/udisk3").forEach { usbRootPath ->
+            val usbRoot = File(usbRootPath)
+            if (usbRoot.exists() && usbRoot.isDirectory) {
+                val udiskDir = File(usbRoot, "ApexOBD")
+                runCatching {
+                    if (!udiskDir.exists() && !udiskDir.mkdirs()) {
+                        throw java.io.IOException("Could not create ${udiskDir.absolutePath}")
+                    }
+                    val usbFile = File(udiskDir, fileName)
+                    usbFile.writeText(content, Charsets.UTF_8)
+                    savedPaths.add(usbFile.absolutePath)
+                }.onFailure { err ->
+                    errors.add("${udiskDir.absolutePath}: ${err.message ?: err.javaClass.simpleName}")
+                }
+            }
+        }
+
+        if (savedPaths.isEmpty()) {
+            throw java.io.IOException(errors.joinToString("; ").ifBlank { "No writable storage location found." })
+        }
+
+        buildString {
+            append("Saved:\n")
+            savedPaths.forEach { appendLine(it) }
+            if (errors.isNotEmpty()) {
+                append("Warnings:\n")
+                errors.forEach { appendLine(it) }
+            }
+        }.trim()
     }
 
     fun shareUnifiedLog() {
-        viewModelScope.launch(Dispatchers.IO) {
-            saveUnifiedLog(getApplication()).onSuccess { file ->
-                ExportManager.shareFile(getApplication(), file, "text/plain", "ApexOBD Unified Log")
+        viewModelScope.launch {
+            runCatching {
+                val file = withContext(Dispatchers.IO) {
+                    val lines = getUnifiedLogLines()
+                    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+                    val fileName = "apexobd_log_$timestamp.txt"
+                    val content = lines.joinToString("\n").ifBlank { "(No log entries recorded yet.)\n" }
+                    // Share strictly from cache/exports (configured in res/xml/file_paths.xml)
+                    val exportDir = File(getApplication<Application>().cacheDir, "exports").apply { if (!exists()) mkdirs() }
+                    val outFile = File(exportDir, fileName)
+                    outFile.writeText(content, Charsets.UTF_8)
+                    outFile
+                }
+                ExportManager.shareFile(
+                    getApplication(),
+                    file,
+                    "text/plain",
+                    "Share ApexOBD Unified Log"
+                )
             }.onFailure {
+                AppLogger.error("EXPORT", "Unified log share failed", it)
                 postToast("Share failed: ${it.message}")
             }
         }
@@ -1331,16 +1429,93 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val file = withContext(Dispatchers.IO) {
                     ReportExporter.exportFullPdf(getApplication(), payload)
                 }
-                ExportManager.shareFile(
-                    getApplication(),
-                    file,
-                    "application/pdf",
-                    "Share ${period.label} PDF Report"
-                )
+                _pendingPdfReport.value = PendingPdfReport(file = file, title = "${period.label} PDF Report")
             }.onFailure {
+                AppLogger.error("EXPORT", "PDF export failed", it)
                 postToast("PDF export failed: ${it.message}")
             }
         }
+    }
+
+    fun dismissPendingPdf() {
+        _pendingPdfReport.value = null
+    }
+
+    fun sharePendingPdf(report: PendingPdfReport) {
+        runCatching {
+            ExportManager.shareFile(
+                getApplication(),
+                report.file,
+                "application/pdf",
+                "Share ${report.title}"
+            )
+        }.onFailure {
+            AppLogger.error("EXPORT", "PDF share failed", it)
+            postToast("PDF share failed: ${it.message}")
+        }
+    }
+
+    /**
+     * Copies a generated PDF report into /sdcard/Download/ApexOBD/ and any mounted USB drive
+     * (/storage/udisk, /storage/udiskh, /storage/udisk3 -> ApexOBD/). Returns all saved full paths.
+     */
+    fun savePdfToStorage(context: Context, sourceFile: File): Result<String> = runCatching {
+        val fileName = sourceFile.name
+        val savedPaths = mutableListOf<String>()
+        val errors = mutableListOf<String>()
+
+        val primaryDir = File(android.os.Environment.getExternalStorageDirectory(), "Download/ApexOBD")
+        runCatching {
+            if (!primaryDir.exists() && !primaryDir.mkdirs()) {
+                throw java.io.IOException("Could not create ${primaryDir.absolutePath}")
+            }
+            val dst = File(primaryDir, fileName)
+            sourceFile.copyTo(dst, overwrite = true)
+            savedPaths.add(dst.absolutePath)
+        }.onFailure { err ->
+            errors.add("${primaryDir.absolutePath}: ${err.message ?: err.javaClass.simpleName}")
+            context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)?.let { extDownloads ->
+                runCatching {
+                    val appDir = File(extDownloads, "ApexOBD")
+                    if (!appDir.exists()) appDir.mkdirs()
+                    val fallbackDst = File(appDir, fileName)
+                    sourceFile.copyTo(fallbackDst, overwrite = true)
+                    savedPaths.add(fallbackDst.absolutePath)
+                }.onFailure { fbErr ->
+                    errors.add("${extDownloads.absolutePath}/ApexOBD: ${fbErr.message ?: fbErr.javaClass.simpleName}")
+                }
+            }
+        }
+
+        listOf("/storage/udisk", "/storage/udiskh", "/storage/udisk3").forEach { usbRootPath ->
+            val usbRoot = File(usbRootPath)
+            if (usbRoot.exists() && usbRoot.isDirectory) {
+                val udiskDir = File(usbRoot, "ApexOBD")
+                runCatching {
+                    if (!udiskDir.exists() && !udiskDir.mkdirs()) {
+                        throw java.io.IOException("Could not create ${udiskDir.absolutePath}")
+                    }
+                    val usbDst = File(udiskDir, fileName)
+                    sourceFile.copyTo(usbDst, overwrite = true)
+                    savedPaths.add(usbDst.absolutePath)
+                }.onFailure { err ->
+                    errors.add("${udiskDir.absolutePath}: ${err.message ?: err.javaClass.simpleName}")
+                }
+            }
+        }
+
+        if (savedPaths.isEmpty()) {
+            throw java.io.IOException(errors.joinToString("; ").ifBlank { "No writable storage location found." })
+        }
+
+        buildString {
+            append("Saved:\n")
+            savedPaths.forEach { appendLine(it) }
+            if (errors.isNotEmpty()) {
+                append("Warnings:\n")
+                errors.forEach { appendLine(it) }
+            }
+        }.trim()
     }
 
     fun exportPeriodCsv(period: ReportPeriod, selectedTrip: TripRecord? = null) {
@@ -1469,28 +1644,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun exportAppErrorLog() {
-        viewModelScope.launch {
-            runCatching {
-                val file = withContext(Dispatchers.IO) { AppLogger.exportLogFile(getApplication()) }
-                ExportManager.shareFile(
-                    getApplication(),
-                    file,
-                    "text/plain",
-                    "Share ApexOBD Error Log"
-                )
-            }.onFailure {
-                AppLogger.error("EXPORT", "Error log export failed", it)
-                postToast("Log export failed: ${it.message}")
-            }
-        }
+        shareUnifiedLog()
     }
 
     fun clearAppErrorLog() {
-        AppLogger.clear()
-        postToast("App error log cleared")
+        clearUnifiedLog()
     }
 
-    fun getRecentAppLogLines(): List<String> = AppLogger.getRecentLines(100)
+    fun getRecentAppLogLines(): List<String> = getUnifiedLogLines().takeLast(120).reversed()
 
     fun consumeToast() {
         _statusToast.value = null

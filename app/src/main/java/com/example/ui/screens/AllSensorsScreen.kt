@@ -43,6 +43,8 @@ import com.example.domain.model.SensorCatalogItem
 import com.example.domain.model.TelemetrySnapshot
 import com.example.domain.model.UnitSystem
 import com.example.domain.model.VehicleCatalog
+import com.example.domain.model.displaySpeed
+import com.example.domain.model.displaySpeedMph
 import com.example.ui.components.CockpitTopBar
 import com.example.ui.components.GlassCard
 import com.example.ui.components.StatusPill
@@ -174,7 +176,7 @@ fun AllSensorsScreen(
             items(filtered, key = { it.pid }) { item ->
                 val isLive = item.pid in telemetry.updatedPids
                 val isSupported = telemetry.supportedPids.isEmpty() || item.pid == "ATRV" || item.pid in telemetry.supportedPids
-                val valueStr = if (isLive) formatSensorValue(item, telemetry, imperial) else if (!isSupported) "N/A" else "—"
+                val valueStr = if (isLive) formatSensorValue(item, telemetry, settings, imperial) else if (!isSupported) "N/A" else "—"
                 val badgeLabel = when {
                     isLive -> "LIVE"
                     !isSupported -> "NOT SUPPORTED"
@@ -224,12 +226,12 @@ fun AllSensorsScreen(
     }
 }
 
-private fun formatSensorValue(item: SensorCatalogItem, t: TelemetrySnapshot, imperial: Boolean): String {
+private fun formatSensorValue(item: SensorCatalogItem, t: TelemetrySnapshot, settings: AppSettings, imperial: Boolean): String {
     fun fmtTemp(c: Int) = if (imperial) "${(c * 9 / 5) + 32} °F" else "$c °C"
     fun fmtPress(kpa: Int) = if (imperial) String.format(Locale.US, "%.1f psi", kpa * 0.145038f) else "$kpa kPa"
     return when (item.pid) {
         "010C" -> String.format(Locale.US, "%,d rpm", t.rpm)
-        "010D" -> if (imperial) "${(t.speedKmh * 0.621371f).toInt()} mph" else "${t.speedKmh} km/h"
+        "010D" -> if (imperial) "${settings.displaySpeedMph(t.speedKmh)} mph" else "${settings.displaySpeed(t.speedKmh)} km/h"
         "0105" -> fmtTemp(t.coolantTempC)
         "0104" -> String.format(Locale.US, "%.0f %%", t.engineLoadPct)
         "0111" -> String.format(Locale.US, "%.0f %%", t.throttlePct)

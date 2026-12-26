@@ -124,237 +124,185 @@ fun LiveChartsScreen(
     }
     val inspected = if (inspectIdx in samples.indices) samples[inspectIdx] else null
 
-    Column(
+    androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(CockpitVoid)
     ) {
-        CockpitTopBar(
-            title = "Live Oscilloscope",
-            subtitle = "Pinch to zoom · Tap graph to inspect",
-            connection = connection,
-            onConnectionClick = onOpenGarage,
-            onHomeClick = onGoHome
-        )
+        val isLandscape = maxWidth > maxHeight
+        if (isLandscape) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                CockpitTopBar(
+                    title = "Charts",
+                    subtitle = "Pinch zoom · Tap inspect",
+                    connection = connection,
+                    onConnectionClick = onOpenGarage,
+                    onHomeClick = onGoHome,
+                    compact = true
+                )
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Controls Bar
-            item {
+                // Single compact controls + series toggle row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .testTag("chart_pause_button")
-                                .clickable(onClick = onTogglePause),
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isPaused) NeonAmber.copy(alpha = 0.2f) else NeonCyan.copy(alpha = 0.16f),
-                            border = BorderStroke(1.dp, if (isPaused) NeonAmber else NeonCyan)
+                    Surface(
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("chart_pause_button")
+                            .clickable(onClick = onTogglePause),
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (isPaused) NeonAmber.copy(alpha = 0.2f) else NeonCyan.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, if (isPaused) NeonAmber else NeonCyan)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                                    contentDescription = if (isPaused) "Resume chart" else "Pause chart",
-                                    tint = if (isPaused) NeonAmber else NeonCyan,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    if (isPaused) "RESUME" else "LIVE",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isPaused) NeonAmber else NeonCyan,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                        Surface(
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .clickable {
-                                    zoomFactor = 1f
-                                    panOffset = 1f
-                                    cursorFraction = null
-                                },
-                            shape = RoundedCornerShape(12.dp),
-                            color = CockpitSurface,
-                            border = BorderStroke(1.dp, TrackInactive)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Icon(Icons.Rounded.ZoomOutMap, contentDescription = "Reset zoom", tint = TextSecondary, modifier = Modifier.size(15.dp))
-                                Text(
-                                    String.format(Locale.US, "%.1fx", zoomFactor),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondary,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
+                            Icon(
+                                if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                                contentDescription = if (isPaused) "Resume chart" else "Pause chart",
+                                tint = if (isPaused) NeonAmber else NeonCyan,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                if (isPaused) "RESUME" else "LIVE",
+                                fontSize = 12.sp,
+                                color = if (isPaused) NeonAmber else NeonCyan,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        StatusPill("${samples.size} PTS", NeonCyan, leadingDot = false)
-                        IconButton(
-                            onClick = {
+                    Surface(
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable {
                                 zoomFactor = 1f
                                 panOffset = 1f
                                 cursorFraction = null
-                                onClear()
                             },
-                            modifier = Modifier.testTag("clear_chart_button")
-                        ) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Clear buffer", tint = TextMuted)
-                        }
-                    }
-                }
-            }
-
-            // Series Toggle Chips
-            item {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SeriesChip("O2 B1S1", NeonCyan, showO2S1) { showO2S1 = !showO2S1 }
-                    SeriesChip("O2 B1S2", NeonEmerald, showO2S2) { showO2S2 = !showO2S2 }
-                    SeriesChip("RPM", NeonAmber, showRpm) { showRpm = !showRpm }
-                    SeriesChip("STFT B1", NeonCyan, showStft) { showStft = !showStft }
-                    SeriesChip("LTFT B1", NeonViolet, showLtft) { showLtft = !showLtft }
-                }
-            }
-
-            // O2 Sensor Waveform Plot (stacked 2-line header prevents vertical wrapping!)
-            item {
-                GlassCard(borderColor = NeonCyan.copy(alpha = 0.35f)) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
+                        shape = RoundedCornerShape(10.dp),
+                        color = CockpitSurface,
+                        border = BorderStroke(1.dp, TrackInactive)
+                    ) {
                         Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.ShowChart, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.ZoomOutMap, contentDescription = "Reset zoom", tint = TextSecondary, modifier = Modifier.size(14.dp))
                             Text(
-                                "O2 Sensor Waveforms",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = TextPrimary,
+                                String.format(Locale.US, "%.1fx", zoomFactor),
+                                fontSize = 12.sp,
+                                color = TextSecondary,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                softWrap = false
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
+                    }
+
+                    SeriesChip("O2 S1", NeonCyan, showO2S1) { showO2S1 = !showO2S1 }
+                    SeriesChip("O2 S2", NeonEmerald, showO2S2) { showO2S2 = !showO2S2 }
+                    SeriesChip("RPM", NeonAmber, showRpm) { showRpm = !showRpm }
+                    SeriesChip("STFT", NeonCyan, showStft) { showStft = !showStft }
+                    SeriesChip("LTFT", NeonViolet, showLtft) { showLtft = !showLtft }
+
+                    Spacer(Modifier.weight(1f))
+                    StatusPill("${samples.size} PTS", NeonCyan, leadingDot = false)
+                    IconButton(
+                        onClick = {
+                            zoomFactor = 1f
+                            panOffset = 1f
+                            cursorFraction = null
+                            onClear()
+                        },
+                        modifier = Modifier.testTag("clear_chart_button")
+                    ) {
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Clear buffer", tint = TextMuted)
+                    }
+                }
+
+                // Both charts side by side filling all remaining height — zero scrolling
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    GlassCard(
+                        borderColor = NeonCyan.copy(alpha = 0.35f),
+                        contentPadding = 8.dp,
+                        modifier = Modifier.weight(1f).fillMaxSize()
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                when {
-                                    !hasO2S1Data && !hasO2S2Data -> "Waiting for O2 PID"
-                                    o2S1IsWide && o2S2IsWide -> "Range: 0.65–1.35 λ"
-                                    anyWide -> "Narrow V / Wide λ"
-                                    else -> "Range: 0.0–1.275 V"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextMuted,
-                                maxLines = 1,
-                                softWrap = false
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(Icons.AutoMirrored.Rounded.ShowChart, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(16.dp))
+                                Text("O2 Waveforms", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp), color = TextPrimary, maxLines = 1)
+                            }
                             if (inspected != null) {
                                 val s1Txt = when {
                                     !inspected.o2S1Live -> "S1 N/A"
-                                    inspected.o2S1Wideband -> String.format(Locale.US, "S1 λ%.3f", inspected.o2B1S1)
-                                    else -> String.format(Locale.US, "S1 %.2fV", inspected.o2B1S1)
+                                    inspected.o2S1Wideband -> String.format(Locale.US, "λ%.3f", inspected.o2B1S1)
+                                    else -> String.format(Locale.US, "%.2fV", inspected.o2B1S1)
                                 }
                                 val s2Txt = when {
                                     !inspected.o2S2Live -> "S2 N/A"
-                                    inspected.o2S2Wideband -> String.format(Locale.US, "S2 λ%.3f", inspected.o2B1S2)
-                                    else -> String.format(Locale.US, "S2 %.2fV", inspected.o2B1S2)
+                                    inspected.o2S2Wideband -> String.format(Locale.US, "λ%.3f", inspected.o2B1S2)
+                                    else -> String.format(Locale.US, "%.2fV", inspected.o2B1S2)
                                 }
-                                Text(
-                                    "$s1Txt · $s2Txt",
-                                    fontFamily = JetBrainsMonoFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp,
-                                    color = NeonCyan,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
+                                Text("$s1Txt · $s2Txt", fontFamily = JetBrainsMonoFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = NeonCyan, maxLines = 1)
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        MultiSeriesChartCanvas(
+                            seriesList = o2Series,
+                            zoomFactor = zoomFactor,
+                            panOffset = panOffset,
+                            cursorFraction = cursorFraction,
+                            onZoomPan = { z, p ->
+                                zoomFactor = (zoomFactor * z).coerceIn(1f, 6f)
+                                panOffset = (panOffset - p).coerceIn(0f, 1f)
+                            },
+                            onCursorMove = { frac -> cursorFraction = frac },
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            if (o2S1IsWide) {
+                                Text("0.65 λ", fontSize = 12.sp, color = TextMuted)
+                                Text("1.00 λ", fontSize = 12.sp, color = TextMuted)
+                                Text("1.35 λ", fontSize = 12.sp, color = TextMuted)
+                            } else {
+                                Text("0.0 V", fontSize = 12.sp, color = TextMuted)
+                                Text("0.45 V", fontSize = 12.sp, color = TextMuted)
+                                Text("1.275 V", fontSize = 12.sp, color = TextMuted)
                             }
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    MultiSeriesChartCanvas(
-                        seriesList = o2Series,
-                        zoomFactor = zoomFactor,
-                        panOffset = panOffset,
-                        cursorFraction = cursorFraction,
-                        onZoomPan = { z, p ->
-                            zoomFactor = (zoomFactor * z).coerceIn(1f, 6f)
-                            panOffset = (panOffset - p).coerceIn(0f, 1f)
-                        },
-                        onCursorMove = { frac -> cursorFraction = frac },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(175.dp)
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        if (o2S1IsWide) {
-                            Text("0.65 λ (Rich)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                            Text("1.00 λ (Stoich)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                            Text("1.35 λ (Lean)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                        } else {
-                            Text("0.0 V (Lean)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                            Text("0.45 V (Stoich)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                            Text("1.275 V (Rich)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                        }
-                    }
-                }
-            }
 
-            // RPM & Fuel Trim Plot (stacked 2-line header prevents vertical wrapping!)
-            item {
-                GlassCard(borderColor = NeonAmber.copy(alpha = 0.35f)) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            "RPM vs STFT / LTFT",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(Modifier.height(4.dp))
+                    GlassCard(
+                        borderColor = NeonAmber.copy(alpha = 0.35f),
+                        contentPadding = 8.dp,
+                        modifier = Modifier.weight(1f).fillMaxSize()
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                "RPM 500–7k · Trim ±25%",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextMuted,
-                                maxLines = 1,
-                                softWrap = false
-                            )
+                            Text("RPM vs Fuel Trim", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp), color = TextPrimary, maxLines = 1)
                             if (inspected != null) {
                                 Text(
                                     String.format(Locale.US, "%.0f rpm · %+.1f%%", inspected.rpm, inspected.stftPct),
@@ -362,84 +310,382 @@ fun LiveChartsScreen(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     color = NeonAmber,
-                                    maxLines = 1,
-                                    softWrap = false
+                                    maxLines = 1
                                 )
                             }
                         }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    MultiSeriesChartCanvas(
-                        seriesList = engineSeries,
-                        zoomFactor = zoomFactor,
-                        panOffset = panOffset,
-                        cursorFraction = cursorFraction,
-                        onZoomPan = { z, p ->
-                            zoomFactor = (zoomFactor * z).coerceIn(1f, 6f)
-                            panOffset = (panOffset - p).coerceIn(0f, 1f)
-                        },
-                        onCursorMove = { frac -> cursorFraction = frac },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(175.dp)
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("500 rpm / -25%", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                        Text("0% Ideal", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                        Text("7k rpm / +25%", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
-                    }
-                }
-            }
-
-            // Cursor Readout Panel using FlowRow tiles so nothing stacks vertically
-            if (inspected != null) {
-                item {
-                    GlassCard {
-                        Text(
-                            if (cursorFraction != null) "CURSOR INSPECTION" else "LATEST FRAME",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = NeonCyan,
-                            maxLines = 1,
-                            softWrap = false
+                        Spacer(Modifier.height(4.dp))
+                        MultiSeriesChartCanvas(
+                            seriesList = engineSeries,
+                            zoomFactor = zoomFactor,
+                            panOffset = panOffset,
+                            cursorFraction = cursorFraction,
+                            onZoomPan = { z, p ->
+                                zoomFactor = (zoomFactor * z).coerceIn(1f, 6f)
+                                panOffset = (panOffset - p).coerceIn(0f, 1f)
+                            },
+                            onCursorMove = { frac -> cursorFraction = frac },
+                            modifier = Modifier.fillMaxWidth().weight(1f)
                         )
-                        Spacer(Modifier.height(10.dp))
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            CursorValueTile("RPM", String.format(Locale.US, "%.0f", inspected.rpm), NeonAmber)
-                            CursorValueTile("SPEED", String.format(Locale.US, "%.0f km/h", inspected.speedKmh), TextPrimary)
-                            CursorValueTile(
-                                "O2 S1",
-                                when {
-                                    !inspected.o2S1Live -> "N/A"
-                                    inspected.o2S1Wideband -> String.format(Locale.US, "λ %.3f", inspected.o2B1S1)
-                                    else -> String.format(Locale.US, "%.2f V", inspected.o2B1S1)
-                                },
-                                NeonCyan
-                            )
-                            CursorValueTile(
-                                "O2 S2",
-                                when {
-                                    !inspected.o2S2Live -> "N/A"
-                                    inspected.o2S2Wideband -> String.format(Locale.US, "λ %.3f", inspected.o2B1S2)
-                                    else -> String.format(Locale.US, "%.2f V", inspected.o2B1S2)
-                                },
-                                NeonEmerald
-                            )
-                            CursorValueTile("STFT", String.format(Locale.US, "%+.1f%%", inspected.stftPct), NeonEmerald)
-                            CursorValueTile("LOAD", String.format(Locale.US, "%.0f%%", inspected.loadPct), TextSecondary)
+                        Spacer(Modifier.height(2.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("500 / -25%", fontSize = 12.sp, color = TextMuted)
+                            Text("0% Ideal", fontSize = 12.sp, color = TextMuted)
+                            Text("7k / +25%", fontSize = 12.sp, color = TextMuted)
                         }
                     }
                 }
-            }
 
-            item { Spacer(Modifier.height(10.dp)) }
+                // Single slim cursor readout strip at bottom
+                if (inspected != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        CursorValueTile("RPM", String.format(Locale.US, "%.0f", inspected.rpm), NeonAmber, Modifier.weight(1f))
+                        CursorValueTile("SPEED", String.format(Locale.US, "%.0f km/h", inspected.speedKmh), TextPrimary, Modifier.weight(1f))
+                        CursorValueTile(
+                            "O2 S1",
+                            when {
+                                !inspected.o2S1Live -> "N/A"
+                                inspected.o2S1Wideband -> String.format(Locale.US, "λ %.3f", inspected.o2B1S1)
+                                else -> String.format(Locale.US, "%.2f V", inspected.o2B1S1)
+                            },
+                            NeonCyan,
+                            Modifier.weight(1f)
+                        )
+                        CursorValueTile(
+                            "O2 S2",
+                            when {
+                                !inspected.o2S2Live -> "N/A"
+                                inspected.o2S2Wideband -> String.format(Locale.US, "λ %.3f", inspected.o2B1S2)
+                                else -> String.format(Locale.US, "%.2f V", inspected.o2B1S2)
+                            },
+                            NeonEmerald,
+                            Modifier.weight(1f)
+                        )
+                        CursorValueTile("STFT", String.format(Locale.US, "%+.1f%%", inspected.stftPct), NeonEmerald, Modifier.weight(1f))
+                        CursorValueTile("LTFT", String.format(Locale.US, "%+.1f%%", inspected.ltftPct), NeonViolet, Modifier.weight(1f))
+                        CursorValueTile("LOAD", String.format(Locale.US, "%.0f%%", inspected.loadPct), TextSecondary, Modifier.weight(1f))
+                    }
+                }
+            }
+        } else {
+            // Portrait layout preserved
+            Column(modifier = Modifier.fillMaxSize()) {
+                CockpitTopBar(
+                    title = "Live Oscilloscope",
+                    subtitle = "Pinch to zoom · Tap graph to inspect",
+                    connection = connection,
+                    onConnectionClick = onOpenGarage,
+                    onHomeClick = onGoHome
+                )
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Controls Bar
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Surface(
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("chart_pause_button")
+                                        .clickable(onClick = onTogglePause),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isPaused) NeonAmber.copy(alpha = 0.2f) else NeonCyan.copy(alpha = 0.16f),
+                                    border = BorderStroke(1.dp, if (isPaused) NeonAmber else NeonCyan)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                                            contentDescription = if (isPaused) "Resume chart" else "Pause chart",
+                                            tint = if (isPaused) NeonAmber else NeonCyan,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            if (isPaused) "RESUME" else "LIVE",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (isPaused) NeonAmber else NeonCyan,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .clickable {
+                                            zoomFactor = 1f
+                                            panOffset = 1f
+                                            cursorFraction = null
+                                        },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = CockpitSurface,
+                                    border = BorderStroke(1.dp, TrackInactive)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.ZoomOutMap, contentDescription = "Reset zoom", tint = TextSecondary, modifier = Modifier.size(15.dp))
+                                        Text(
+                                            String.format(Locale.US, "%.1fx", zoomFactor),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = TextSecondary,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                StatusPill("${samples.size} PTS", NeonCyan, leadingDot = false)
+                                IconButton(
+                                    onClick = {
+                                        zoomFactor = 1f
+                                        panOffset = 1f
+                                        cursorFraction = null
+                                        onClear()
+                                    },
+                                    modifier = Modifier.testTag("clear_chart_button")
+                                ) {
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Clear buffer", tint = TextMuted)
+                                }
+                            }
+                        }
+                    }
+
+                    // Series Toggle Chips
+                    item {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SeriesChip("O2 B1S1", NeonCyan, showO2S1) { showO2S1 = !showO2S1 }
+                            SeriesChip("O2 B1S2", NeonEmerald, showO2S2) { showO2S2 = !showO2S2 }
+                            SeriesChip("RPM", NeonAmber, showRpm) { showRpm = !showRpm }
+                            SeriesChip("STFT B1", NeonCyan, showStft) { showStft = !showStft }
+                            SeriesChip("LTFT B1", NeonViolet, showLtft) { showLtft = !showLtft }
+                        }
+                    }
+
+                    // O2 Sensor Waveform Plot (stacked 2-line header prevents vertical wrapping!)
+                    item {
+                        GlassCard(borderColor = NeonCyan.copy(alpha = 0.35f)) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.ShowChart, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(18.dp))
+                                    Text(
+                                        "O2 Sensor Waveforms",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = TextPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        when {
+                                            !hasO2S1Data && !hasO2S2Data -> "Waiting for O2 PID"
+                                            o2S1IsWide && o2S2IsWide -> "Range: 0.65–1.35 λ"
+                                            anyWide -> "Narrow V / Wide λ"
+                                            else -> "Range: 0.0–1.275 V"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TextMuted,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    if (inspected != null) {
+                                        val s1Txt = when {
+                                            !inspected.o2S1Live -> "S1 N/A"
+                                            inspected.o2S1Wideband -> String.format(Locale.US, "S1 λ%.3f", inspected.o2B1S1)
+                                            else -> String.format(Locale.US, "S1 %.2fV", inspected.o2B1S1)
+                                        }
+                                        val s2Txt = when {
+                                            !inspected.o2S2Live -> "S2 N/A"
+                                            inspected.o2S2Wideband -> String.format(Locale.US, "S2 λ%.3f", inspected.o2B1S2)
+                                            else -> String.format(Locale.US, "S2 %.2fV", inspected.o2B1S2)
+                                        }
+                                        Text(
+                                            "$s1Txt · $s2Txt",
+                                            fontFamily = JetBrainsMonoFontFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp,
+                                            color = NeonCyan,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            MultiSeriesChartCanvas(
+                                seriesList = o2Series,
+                                zoomFactor = zoomFactor,
+                                panOffset = panOffset,
+                                cursorFraction = cursorFraction,
+                                onZoomPan = { z, p ->
+                                    zoomFactor = (zoomFactor * z).coerceIn(1f, 6f)
+                                    panOffset = (panOffset - p).coerceIn(0f, 1f)
+                                },
+                                onCursorMove = { frac -> cursorFraction = frac },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(175.dp)
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                if (o2S1IsWide) {
+                                    Text("0.65 λ (Rich)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                                    Text("1.00 λ (Stoich)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                                    Text("1.35 λ (Lean)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                                } else {
+                                    Text("0.0 V (Lean)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                                    Text("0.45 V (Stoich)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                                    Text("1.275 V (Rich)", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                                }
+                            }
+                        }
+                    }
+
+                    // RPM & Fuel Trim Plot (stacked 2-line header prevents vertical wrapping!)
+                    item {
+                        GlassCard(borderColor = NeonAmber.copy(alpha = 0.35f)) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    "RPM vs STFT / LTFT",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = TextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "RPM 500–7k · Trim ±25%",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TextMuted,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    if (inspected != null) {
+                                        Text(
+                                            String.format(Locale.US, "%.0f rpm · %+.1f%%", inspected.rpm, inspected.stftPct),
+                                            fontFamily = JetBrainsMonoFontFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp,
+                                            color = NeonAmber,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            MultiSeriesChartCanvas(
+                                seriesList = engineSeries,
+                                zoomFactor = zoomFactor,
+                                panOffset = panOffset,
+                                cursorFraction = cursorFraction,
+                                onZoomPan = { z, p ->
+                                    zoomFactor = (zoomFactor * z).coerceIn(1f, 6f)
+                                    panOffset = (panOffset - p).coerceIn(0f, 1f)
+                                },
+                                onCursorMove = { frac -> cursorFraction = frac },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(175.dp)
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("500 rpm / -25%", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                                Text("0% Ideal", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                                Text("7k rpm / +25%", style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
+                            }
+                        }
+                    }
+
+                    // Cursor Readout Panel using FlowRow tiles so nothing stacks vertically
+                    if (inspected != null) {
+                        item {
+                            GlassCard {
+                                Text(
+                                    if (cursorFraction != null) "CURSOR INSPECTION" else "LATEST FRAME",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = NeonCyan,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    CursorValueTile("RPM", String.format(Locale.US, "%.0f", inspected.rpm), NeonAmber)
+                                    CursorValueTile("SPEED", String.format(Locale.US, "%.0f km/h", inspected.speedKmh), TextPrimary)
+                                    CursorValueTile(
+                                        "O2 S1",
+                                        when {
+                                            !inspected.o2S1Live -> "N/A"
+                                            inspected.o2S1Wideband -> String.format(Locale.US, "λ %.3f", inspected.o2B1S1)
+                                            else -> String.format(Locale.US, "%.2f V", inspected.o2B1S1)
+                                        },
+                                        NeonCyan
+                                    )
+                                    CursorValueTile(
+                                        "O2 S2",
+                                        when {
+                                            !inspected.o2S2Live -> "N/A"
+                                            inspected.o2S2Wideband -> String.format(Locale.US, "λ %.3f", inspected.o2B1S2)
+                                            else -> String.format(Locale.US, "%.2f V", inspected.o2B1S2)
+                                        },
+                                        NeonEmerald
+                                    )
+                                    CursorValueTile("STFT", String.format(Locale.US, "%+.1f%%", inspected.stftPct), NeonEmerald)
+                                    CursorValueTile("LOAD", String.format(Locale.US, "%.0f%%", inspected.loadPct), TextSecondary)
+                                }
+                            }
+                        }
+                    }
+
+                    item { Spacer(Modifier.height(10.dp)) }
+                }
+            }
         }
     }
 }
@@ -466,9 +712,9 @@ private fun SeriesChip(label: String, color: Color, selected: Boolean, onClick: 
 }
 
 @Composable
-private fun CursorValueTile(label: String, value: String, color: Color) {
+private fun CursorValueTile(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.widthIn(min = 90.dp),
+        modifier = modifier.widthIn(min = 82.dp),
         shape = RoundedCornerShape(10.dp),
         color = CockpitSurface,
         border = BorderStroke(1.dp, TrackInactive.copy(alpha = 0.7f))

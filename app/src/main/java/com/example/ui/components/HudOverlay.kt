@@ -39,9 +39,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.model.AppSettings
+import com.example.domain.model.ConnectionStatus
 import com.example.domain.model.ObdConnectionState
 import com.example.domain.model.TelemetrySnapshot
 import com.example.domain.model.TransportType
@@ -49,6 +51,7 @@ import com.example.domain.model.UnitSystem
 import com.example.domain.model.displaySpeed
 import com.example.domain.model.displaySpeedMph
 import com.example.ui.FuelStatsState
+import com.example.ui.theme.ApexObdTheme
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.NeonAmber
 import com.example.ui.theme.NeonCrimson
@@ -411,5 +414,37 @@ private fun HudFuelTile(
                 )
             }
         }
+    }
+}
+
+@Preview(widthDp = 930, heightDp = 550, name = "HUD Landscape 930x550")
+@Composable
+fun HudOverlayLandscapePreview() {
+    ApexObdTheme {
+        HudOverlay(
+            telemetry = TelemetrySnapshot(
+                rpm = 2400,
+                speedKmh = 80,
+                coolantTempC = 90,
+                batteryVoltage = 14.0f,
+                fuelLevelPct = 62f,
+                updatedPids = setOf("010C", "010D", "0105", "ATRV", "012F")
+            ),
+            connection = ObdConnectionState(
+                status = ConnectionStatus.CONNECTED,
+                transportType = TransportType.SIMULATOR,
+                packetsReceived = 30,
+                isDataLive = true
+            ),
+            fuelStats = FuelStatsState(
+                instantRateLph = 6.2,
+                instantLPer100Km = 7.8,
+                avgLPer100Km = 8.4,
+                distanceKm = 18.5
+            ),
+            settings = AppSettings(),
+            shiftLightRpm = 5800,
+            onExit = {}
+        )
     }
 }

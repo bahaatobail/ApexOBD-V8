@@ -69,6 +69,7 @@ fun RpmTachometer(
     isLive: Boolean = true,
     speedUnit: String = "KM/H",
     shiftAlertEnabled: Boolean = true,
+    fillAvailableHeight: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val maxRpm = (redlineRpm + 1000).coerceAtLeast(7000).toFloat()
@@ -98,9 +99,13 @@ fun RpmTachometer(
     }
 
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(1.10f),
+        modifier = if (fillAvailableHeight) {
+            modifier.fillMaxWidth()
+        } else {
+            modifier
+                .fillMaxWidth()
+                .aspectRatio(1.10f)
+        },
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -377,6 +382,7 @@ fun RadialMiniGauge(
     minValue: Float,
     maxValue: Float,
     accentColor: Color,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val norm = ((value - minValue) / (maxValue - minValue)).coerceIn(0f, 1f)
@@ -390,12 +396,18 @@ fun RadialMiniGauge(
         modifier = modifier,
         borderColor = accentColor.copy(alpha = 0.38f),
         cornerRadius = 16.dp,
-        contentPadding = 10.dp
+        contentPadding = if (compact) 6.dp else 10.dp
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1.12f),
+            modifier = if (compact) {
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            } else {
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.12f)
+            },
             contentAlignment = Alignment.Center
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -471,7 +483,7 @@ fun RadialMiniGauge(
                     text = valueText,
                     fontFamily = JetBrainsMonoFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
+                    fontSize = if (compact) 22.sp else 18.sp,
                     color = TextPrimary,
                     maxLines = 1,
                     softWrap = false
@@ -479,16 +491,18 @@ fun RadialMiniGauge(
                 Text(
                     text = unit,
                     style = MaterialTheme.typography.labelSmall,
+                    fontSize = if (compact) 11.sp else 12.sp,
                     color = accentColor,
                     maxLines = 1,
                     softWrap = false
                 )
             }
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(if (compact) 0.dp else 2.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
+            fontSize = 12.sp,
             color = TextSecondary,
             maxLines = 1,
             softWrap = false,
@@ -507,6 +521,7 @@ fun BoostLoadBar(
     boostBar: Float,
     throttlePct: Float,
     useImperial: Boolean = false,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val animLoad by animateFloatAsState(
@@ -520,54 +535,100 @@ fun BoostLoadBar(
         else -> NeonCyan
     }
 
-    GlassCard(modifier = modifier.fillMaxWidth(), contentPadding = 12.dp) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                "ENGINE LOAD / MAP",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextSecondary,
-                maxLines = 1,
-                softWrap = false
-            )
-            Spacer(Modifier.height(4.dp))
+    GlassCard(modifier = modifier.fillMaxWidth(), contentPadding = if (compact) 6.dp else 12.dp) {
+        if (compact) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Text(
+                    "LOAD / MAP",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    softWrap = false
+                )
                 val boostText = if (useImperial) {
                     String.format(Locale.US, "%+.1f psi", boostBar * 14.5038f)
                 } else {
                     String.format(Locale.US, "%+.2f bar", boostBar)
                 }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = boostText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (boostBar >= 0f) NeonAmber else NeonCyan,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    Text(
+                        text = String.format(Locale.US, "TPS %.0f%%", throttlePct),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    Text(
+                        text = String.format(Locale.US, "LD %.0f%%", loadPct),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = loadColor,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = boostText,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (boostBar >= 0f) NeonAmber else NeonCyan,
-                    maxLines = 1,
-                    softWrap = false
-                )
-                Text(
-                    text = String.format(Locale.US, "TPS %.0f%%", throttlePct),
-                    style = MaterialTheme.typography.labelMedium,
+                    "ENGINE LOAD / MAP",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 12.sp,
                     color = TextSecondary,
                     maxLines = 1,
                     softWrap = false
                 )
-                Text(
-                    text = String.format(Locale.US, "LD %.0f%%", loadPct),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = loadColor,
-                    maxLines = 1,
-                    softWrap = false
-                )
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val boostText = if (useImperial) {
+                        String.format(Locale.US, "%+.1f psi", boostBar * 14.5038f)
+                    } else {
+                        String.format(Locale.US, "%+.2f bar", boostBar)
+                    }
+                    Text(
+                        text = boostText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (boostBar >= 0f) NeonAmber else NeonCyan,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    Text(
+                        text = String.format(Locale.US, "TPS %.0f%%", throttlePct),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    Text(
+                        text = String.format(Locale.US, "LD %.0f%%", loadPct),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = loadColor,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(if (compact) 4.dp else 10.dp))
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(16.dp)
+                .height(if (compact) 11.dp else 16.dp)
         ) {
             val h = size.height
             drawRoundRect(
@@ -601,11 +662,13 @@ fun BoostLoadBar(
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(if (useImperial) "VAC -10 psi" else "VAC -0.7 bar", style = MaterialTheme.typography.labelSmall, color = TextMuted)
-            Text(if (useImperial) "ATM 0 psi" else "ATM 0.0 bar", style = MaterialTheme.typography.labelSmall, color = TextMuted)
-            Text("LOAD 100%", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+        if (!compact) {
+            Spacer(Modifier.height(6.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(if (useImperial) "VAC -10 psi" else "VAC -0.7 bar", style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = TextMuted)
+                Text(if (useImperial) "ATM 0 psi" else "ATM 0.0 bar", style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = TextMuted)
+                Text("LOAD 100%", style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = TextMuted)
+            }
         }
     }
 }

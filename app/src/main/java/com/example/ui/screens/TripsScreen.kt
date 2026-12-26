@@ -53,12 +53,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.DiagHistorySummary
 import com.example.domain.model.AccelStatus
+import com.example.domain.model.AppSettings
 import com.example.domain.model.ConnectionStatus
 import com.example.domain.model.ObdConnectionState
 import com.example.domain.model.ReportPeriod
 import com.example.domain.model.TelemetrySnapshot
 import com.example.domain.model.TransportType
 import com.example.domain.model.TripRecord
+import com.example.domain.model.UnitSystem
+import com.example.domain.model.displaySpeed
+import com.example.domain.model.displaySpeedMph
 import com.example.ui.AccelTimerState
 import com.example.ui.TripRecordingState
 import com.example.ui.components.CockpitTopBar
@@ -86,6 +90,7 @@ import java.util.Locale
 fun TripsScreen(
     connection: ObdConnectionState,
     telemetry: TelemetrySnapshot,
+    settings: AppSettings = AppSettings(),
     recording: TripRecordingState,
     accel: AccelTimerState,
     trips: List<TripRecord>,
@@ -412,9 +417,10 @@ fun TripsScreen(
                                 color = TextPrimary,
                                 modifier = Modifier.weight(1f)
                             )
+                            val isImperial = settings.unitSystem == UnitSystem.IMPERIAL
                             AccelStatTile(
                                 label = "SPEED",
-                                value = "${telemetry.speedKmh} km/h",
+                                value = if (isImperial) "${settings.displaySpeedMph(telemetry.speedKmh)} mph" else "${settings.displaySpeed(telemetry.speedKmh)} km/h",
                                 color = NeonAmber,
                                 modifier = Modifier.weight(1f)
                             )

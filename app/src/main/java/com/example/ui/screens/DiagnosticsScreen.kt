@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -181,55 +182,62 @@ fun DiagnosticsScreen(
             .fillMaxSize()
             .background(CockpitVoid)
     ) {
-        CockpitTopBar(
-            title = "Diagnostics",
-            subtitle = "Multi-ECU Scanner",
-            connection = connection,
-            onConnectionClick = onOpenGarage,
-            onHomeClick = onGoHome
-        )
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isLandscape = maxWidth > maxHeight
+            Column(modifier = Modifier.fillMaxSize()) {
+                CockpitTopBar(
+                    title = "Diagnostics",
+                    subtitle = "Multi-ECU Scanner",
+                    connection = connection,
+                    onConnectionClick = onOpenGarage,
+                    onHomeClick = onGoHome,
+                    compact = isLandscape
+                )
 
-        // ECU Header Selector (0x7E8 ECM / 0x7E9 TCM / 0x7EA SCM)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            EcuTarget.entries.forEach { ecu ->
-                val active = connection.activeEcu == ecu
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .minimumInteractiveComponentSize()
-                        .testTag("ecu_chip_${ecu.shortName.lowercase()}")
-                        .clickable { onSelectEcu(ecu) },
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (active) NeonCyan.copy(alpha = 0.16f) else CockpitSurface,
-                    border = BorderStroke(1.dp, if (active) NeonCyan else TrackInactive)
-                ) {
+                val controlsContent: @Composable () -> Unit = {
+                    // ECU Header Selector (0x7E8 ECM / 0x7E9 TCM / 0x7EA SCM)
                     Row(
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = if (isLandscape) 8.dp else 16.dp, vertical = 3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            Icons.Rounded.Memory,
-                            contentDescription = ecu.fullName,
-                            tint = if (active) NeonCyan else TextMuted,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            "${ecu.shortName} 0x${ecu.headerHex}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (active) NeonCyan else TextSecondary,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
-                        )
+                        EcuTarget.entries.forEach { ecu ->
+                            val active = connection.activeEcu == ecu
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("ecu_chip_${ecu.shortName.lowercase()}")
+                                    .clickable { onSelectEcu(ecu) },
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (active) NeonCyan.copy(alpha = 0.16f) else CockpitSurface,
+                                border = BorderStroke(1.dp, if (active) NeonCyan else TrackInactive)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Memory,
+                                        contentDescription = ecu.fullName,
+                                        tint = if (active) NeonCyan else TextMuted,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(
+                                        if (isLandscape) ecu.shortName else "${ecu.shortName} 0x${ecu.headerHex}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 12.sp,
+                                        color = if (active) NeonCyan else TextSecondary,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
                     }
-                }
-            }
-        }
 
         // Dropdown Filter Box (clean diagnostic test picker)
         Box(
@@ -442,11 +450,14 @@ fun DiagnosticsScreen(
                 }
             }
         }
+        } // end controlsContent
 
+        // Results list lambda (placed beside controls in landscape, below controls in portrait)
+        val resultsContent: @Composable (Modifier) -> Unit = { listModifier ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = listModifier,
+            contentPadding = PaddingValues(horizontal = if (isLandscape) 8.dp else 16.dp, vertical = if (isLandscape) 4.dp else 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Compact diagnostic health & active sensor coverage summary
             item {
@@ -760,6 +771,29 @@ fun DiagnosticsScreen(
             }
 
             item { Spacer(Modifier.height(12.dp)) }
+        }
+        } // end resultsContent
+
+                if (isLandscape) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(0.38f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            controlsContent()
+                        }
+                        resultsContent(Modifier.weight(0.62f).fillMaxSize())
+                    }
+                } else {
+                    controlsContent()
+                    resultsContent(Modifier.fillMaxSize())
+                }
+            }
         }
     }
 }

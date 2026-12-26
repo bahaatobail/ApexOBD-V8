@@ -40,7 +40,29 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.example.domain.model.AppSettings
+import com.example.ui.theme.CockpitVoid
+import com.example.ui.theme.JetBrainsMonoFontFamily
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.example.domain.model.ObdConnectionState
 import com.example.domain.model.VehicleProfile
 import com.example.ui.components.CockpitTopBar
@@ -78,9 +100,54 @@ fun MenuHubScreen(
     onOpenDiagnostics: () -> Unit,
     onOpenTerminal: () -> Unit,
     onOpenSettings: () -> Unit,
+    onSaveUnifiedLog: () -> Result<String> = { Result.failure(IllegalStateException("Save unavailable")) },
     onRetryConnection: () -> Unit,
     onGoHome: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var logSaveStatus by remember { mutableStateOf<String?>(null) }
+    var logSaveIsError by remember { mutableStateOf(false) }
+
+    fun performLogSave() {
+        logSaveIsError = false
+        logSaveStatus = "Saving unified log..."
+        scope.launch {
+            val res = withContext(Dispatchers.IO) { onSaveUnifiedLog() }
+            res.fold(
+                onSuccess = { msg ->
+                    logSaveIsError = false
+                    logSaveStatus = msg
+                },
+                onFailure = { err ->
+                    logSaveIsError = true
+                    logSaveStatus = "Save error: ${err.message ?: err.javaClass.simpleName}"
+                }
+            )
+        }
+    }
+
+    val storagePermLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) performLogSave() else {
+            logSaveIsError = true
+            logSaveStatus = "Storage permission denied."
+        }
+    }
+
+    fun requestSaveLog() {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
+            if (granted) performLogSave() else storagePermLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            performLogSave()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -99,6 +166,54 @@ fun MenuHubScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item {
+                GlassCard(
+                    borderColor = NeonEmerald.copy(alpha = 0.5f),
+                    contentPadding = 12.dp
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.Save,
+                            contentDescription = "Save Unified Log",
+                            tint = NeonEmerald,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "Unified Log",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = TextPrimary
+                            )
+                            Text(
+                                "Save APP + DIAG + OBD + Trip summaries",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                        Button(
+                            onClick = { requestSaveLog() },
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonEmerald),
+                            modifier = Modifier.height(48.dp).testTag("menu_save_unified_log_button")
+                        ) {
+                            Text("SAVE LOG", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CockpitVoid, maxLines = 1, softWrap = false)
+                        }
+                    }
+                    if (!logSaveStatus.isNullOrBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = logSaveStatus.orEmpty(),
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 12.sp,
+                            color = if (logSaveIsError) NeonAmber else NeonEmerald
+                        )
+                    }
+                }
+            }
+
             item {
                 ConnectionHealthBanner(
                     connection = connection,
