@@ -1,0 +1,1049 @@
+Car Check 2.0 upgrade info
+2022-01-02 15:30
+
+SUMMARY
+[INFO] Firmware build: K2001N_NWD_S212909.20230714.142714
+[INFO] Real Android: 7.0 or 7.1 (API 25)
+[INFO] Chip and board: t3, sun8iw11p1, exdroid, t3-k2001-nwd
+[INFO] Screen: 1024 x 600
+[INFO] Input devices (includes touch): sunxi-ths, car_reverse.19, ipod_detect, arm_mute_fun, sunxi-keyboard, sunxi_ir_recv, axp22-powerkey, nwd_ad_key, gt9xx_ts
+[INFO] Generic Android images (Treble): Not supported by this firmware
+[INFO] Root file (su): Not found
+Fingerprint: Allwinner/t3_k2001_nwd/t3-k2001-nwd:7.1.1/NMF27D/20230705:user/test-keys
+Build tags: test-keys
+
+===== Readings =====
+[OK] Android version: Settings say 7.1.1. The system files match Android 7.0 or 7.1.
+[INFO] Reported API level: 25
+[INFO] Model and build: Allwinner QUAD-CORE T3 k2001-nwd, K2001N_NWD_S212909.20230714.142714
+[INFO] Build date: 2023-07-05
+[INFO] Linux kernel: 3.10.65
+[INFO] Running since last restart: 1 days 7 h 30 min
+[INFO] Processor: sun8iw11p1, board exdroid, 4 cores, up to 1200 MHz
+[OK] Memory (RAM) installed: 2.0 GB usable. Settings say 2 GB. Slightly under 2 GB is normal.
+[OK] Memory free now: 1.0 GB
+[OK] Storage for apps and files: 19.8 GB free of 25.1 GB
+[OK] Storage chip: 29.1 GB. Settings say 32 GB. About 29 GB is normal for a 32 GB chip.
+[OK] Hottest sensor: 56 °C
+[INFO] Screen: 1024 x 600, density 160
+[INFO] Wi-Fi: On, not connected
+[INFO] Bluetooth: On
+[INFO] USB: 1 device(s) detected. Storage: /mnt/media_rw/udisk
+
+
+===== Update signing keys =====
+testkey.x509.pem sha256 a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc
+
+
+===== Vendor settings (MCU, CAN, panel) =====
+system mcu_bt_volume = 10
+system mcu_max_volume = 40
+system nwd_bt_version = XR829_V2.0/2023:04:29:(17:06:32)
+system nwd_arm_radio_module = 12
+system nwd_panel_key = 77,67,65,29,17,85,84,42,41,2E,16,34,33,18,81,82,3D,77,67,65,29,17,85,84,42,41,2E,16,34,33,18,81,82,3D
+system mcu_dsp_trubass = 0
+system nwd_have_ipod = 0
+system mcu_mute_state = 0
+system mcu_hand_break = 0
+system can_right_camera_mirror = 0
+system can_hide_warnning_radar_view_4out = 0
+system can_lock_switch = 0
+system can_ac_bottom_window_style = 0
+system nwd_radio_state = 1
+system mcu_dsp_focus = 0
+system mcu_dsp_space = 0
+system can_fix_gain_volme_key = 0
+system can_hide_door_view_4out = 0
+system mcu_dsp_srs = 0
+system can_double_light_onoff = 0
+system mcu_max_balance_fader = 14
+system can_config_angle_from_common = 0
+system can_config_app_cartype_json = {"canManagerClassName":"com.nwd.can.service.impl.carcase.wellcome.impl.WellcomeManager","canProviderKey":"","canProviderName":"","canUartBitrate":"38400","carBandKey":"carband_cartype_common","carBandName":"","carTypeCmd":-1,"carTypeKey":"carband_cartype_common","carTypeName":"","carVersionCode":"","carVersionKey":"","carYearKey":"","carYearName":"","carversionName":"","currentAcType":"0","deviceManagerClassName":"","deviceTypeKey":"","deviceTypeName":"","hasAir":false,"hasCarRadio":false,"hasReverseControlSystem":false,"hasVerticalSystem":false,"isAcPanelRemove":false,"isChangeDeviceType":true,"isCommonCarType":true,"isCustomerizedView":false,"localeLanguage":"en_US","moduleKey":"","moduleName":"","providerKey":"","providerName":"","ttys5DeviceManagerClassName":"","ttys5DeviceTypeKey":"","ttys5DeviceTypeName":"","ttys5ModelCmd":-1,"ttys5ModelKey":"","ttys5ModelName":"","ttys5ModuleKey":"","ttys5ModuleName":"","ttys5ProviderKey":"","ttys5ProviderName":""}
+system car_config_ac_panel_switch = 0
+system can_app_upgrade_view = 0
+system backcar_can_control = 1
+system mcu_back_light_night = 0
+system mcu_back_light_state = 1
+system can_current_car_mode = Current for general purpose engine type
+system can_box_version = 
+system mcu_other_setting_gps_setting_type = 2
+system can_config_swc_amp_volume = 0
+system can_provider_key = 
+system mcu_other_setting_volume_mix = 5
+system mcu_eq = 1
+system can_left_turn_light_onoff = 0
+system dsp_eq_125hz = 3
+system dsp_eq_16Khz = 3
+system dsp_eq_250hz = 3
+system dsp_eq_500hz = 3
+system nwd_launcherdraging = 0
+system mcu_video_state = 0
+system nwd_arm_volume_type = 0
+system can_config_car_radar = 0
+system can_version_code = 26012726
+system can_version_info = 
+system mcu_state_equal = 0
+system can_screen_start_time = 1
+system car_config_can_float_menu_visible = 0
+system mcu_steering_wheel_state = 250
+system can_backcar_radar_switch = 0
+system can_hide_backcar_radar_view_4out = 0
+system can_backcar_fun_enable_warnning_title = 1
+system can_app_apram_join_key = 0
+system can_radar_car_model = -1
+system mcu_radio_area_feature = 511
+system can_config_tpms_self_alarm = 0
+system dsp_eq_2Khz = 3
+system dsp_eq_1khz = 3
+system dsp_eq_32hz = 3
+system dsp_eq_4Khz = 3
+system dsp_eq_64hz = 3
+system dsp_eq_8Khz = 3
+system can_config_angle = 0
+system mcu_dsp_center = 0
+system can_config_speed = 0
+system can_search_first_letter = 0
+system can_config_obd_door = 0
+system nwd_cvbs_out_type = 0
+system mcu_system_volume = 10
+system mcu_current_source = 0
+system can_apk_restore_remind = 0
+system can_config_car_door = 0
+system nwd_factory_init = 1
+system nwd_panel_study = 0
+system can_app_set_cartype_time_key = 5
+system nwd_enable_android_key = 0
+system mcu_no_source_device_state = 0
+system can_config_speed_source = 0
+system mcu_current_touch = 1
+system can_config_front_angle_request_enable = 1
+system mcu_dsp_definition = 0
+system app_version_info = v.26.01.27A_3.0[2600]{H.230705}
+system mcu_balance = 7
+system mcu_System_setting_state = 18496
+system key_nwd_daymodergb = 
+system car_config_can_float_menu_display = 1
+system mcu_fader = 7
+system can_right_turn_light_onoff = 0
+system mcu_state = 1
+system mcu_tenor = 7
+system key_can_audio_channel = 0
+system can_running_radar = 0
+system can_carversion_key = 
+system can_backcar_fun_enable_camera_mode = 0
+system mcu_current_controller = 1
+system arm_ctrl_dsp = 0
+system can_config_app_amp_gain = -1
+system mcu_back_light_day = 38
+system mcu_back_light_max = 100
+system nwd_hardware_version = 40
+system mcu_other_setting_default_volume = 10
+system nwd_wallpaper = 2130838800
+system can_camera_has_init = 0
+system can_right_camera_onoff = 1
+system can_right_camera_state = 0
+system mcu_max_treble_tenor_bass_volume = 14
+system persist.nwd.rotating.screen = 0
+system mcu_treble = 7
+system mcu_version = V3.7-FF01-20221119-A02-CAN0000-00-00-DVD00000000-00
+system can_config_obd_angle = 0
+system nwd_system_prop = null
+system nwd_system_time = 1772710895000
+system can_config_obd_speed = 0
+system mcu_backcar_state = 0
+system nwd_gsensor_feature_enable = 0
+system can_rule_config_has_init = 1
+system can_back_car_disable = 0
+system can_forward_track_switch = 0
+system mcu_dsp_speaker = 0
+system can_car_config_has_init = 0
+system key_nwd_videopip_switch = 0
+system can_ac_temp_offset = 0.0
+system is_allow_mcu_switch_video = 0
+system car_version_code = 
+system can_use_amp_volume_seekbar_enable_key = 0
+system show_toast_panel = 0
+system can_track_line_reverse = 0
+system can_config_angle_range_offset = 0
+system can_head_menu_name_key = [{"enable":true,"iconRef":0,"idKey":"wellcome_idkey","isApp":false,"isLauncher":false,"isShortCut":false,"shortCutIconRef":0,"title":"Car Info","titleRef":2131558605}]
+system key_nwd_videooutput = 1
+system can_ac_ui_style = 0
+system can_reversing_radar_area = -1
+system mcu_radio_area_current = 0
+system nwd_init_radio_area = 1
+system can_hide_head_key = 
+system can_use_amp_volume_key = 0
+system can_app_version = v.26.01.27A_3.0[2600]
+system can_amp_max_volume_value = 0
+system mcu_heavy_bass = 0
+system key_nwd_nightmodergb = 
+system mcu_bass = 7
+system mcu_software_mode = 0
+system can_turn_light_revese = 0
+secure sysui_tuner_version = 1
+
+
+===== Input devices =====
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="sunxi-ths"
+P: Phys=sunxiths/input0
+S: Sysfs=/devices/virtual/input/input0
+U: Uniq=
+H: Handlers=event0 
+B: PROP=0
+B: EV=9
+B: ABS=100 0
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="car_reverse.19"
+P: Phys=input/backcar
+S: Sysfs=/devices/soc.0/car_reverse.19/input/input1
+U: Uniq=
+H: Handlers=event1 autohotplug 
+B: PROP=0
+B: EV=3
+B: KEY=3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="ipod_detect"
+P: Phys=uart_ipod/input0
+S: Sysfs=/devices/virtual/input/input2
+U: Uniq=
+H: Handlers=event2 autohotplug 
+B: PROP=0
+B: EV=3
+B: KEY=c 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+I: Bus=0019 Vendor=0000 Product=0000 Version=0000
+N: Name="arm_mute_fun"
+P: Phys=
+S: Sysfs=/devices/virtual/input/input3
+U: Uniq=
+H: Handlers=event3 
+B: PROP=0
+B: EV=3
+B: KEY=30 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="sunxi-keyboard"
+P: Phys=sunxikbd/input0
+S: Sysfs=/devices/virtual/input/input4
+U: Uniq=
+H: Handlers=kbd event4 autohotplug 
+B: PROP=0
+B: EV=3
+B: KEY=800 c0040 0 0 10000000
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="sunxi_ir_recv"
+P: Phys=sunxi_ir_recv/input0
+S: Sysfs=/devices/soc.0/1c21800.ir/rc/rc0/input5
+U: Uniq=
+H: Handlers=kbd js0 event5 autohotplug 
+B: PROP=0
+B: EV=100013
+B: KEY=7ffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff fff00000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2
+B: MSC=10
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="axp22-powerkey"
+P: Phys=m1kbd/input2
+S: Sysfs=/devices/soc.0/1c2ac00.twi/i2c-0/0-0034/axp22-powerkey/input/input6
+U: Uniq=
+H: Handlers=kbd event6 autohotplug 
+B: PROP=0
+B: EV=7
+B: KEY=100000 0 0 0
+B: REL=0
+
+I: Bus=0019 Vendor=1616 Product=1616 Version=1616
+N: Name="nwd_ad_key"
+P: Phys=input/nwd_ad_key
+S: Sysfs=/devices/platform/nwd_ad_key/input/input7
+U: Uniq=
+H: Handlers=kbd event7 
+B: PROP=0
+B: EV=3
+B: KEY=80000000 0 0 0 0 0 0 0
+
+I: Bus=0018 Vendor=dead Product=beef Version=28bb
+N: Name="gt9xx_ts"
+P: Phys=input/goodix-ts
+S: Sysfs=/devices/virtual/input/input8
+U: Uniq=
+H: Handlers=kbd event8 autohotplug 
+B: PROP=2
+B: EV=b
+B: KEY=7ffffffe 400 fffff000 0 0 0 1000 40000800 0 0 0 0
+B: ABS=2650000 0
+
+===== Framebuffer =====
+virtual size 1024,1200
+modes U:1024x600p-52
+
+===== Kernel =====
+Linux version 3.10.65 (fangxy@NWD-SERVER-N254) (gcc version 4.6.3 20120201 (prerelease) (crosstool-NG linaro-1.13.1-2012.02-20120222 - Linaro GCC 2012.02) ) #1 SMP PREEMPT Wed Jul 5 10:57:35 CST 2023
+
+===== Kernel command line =====
+not readable
+
+===== CPU =====
+processor	: 0
+model name	: ARMv7 Processor rev 5 (v7l)
+BogoMIPS	: 57.14
+Features	: swp half thumb fastmult vfp edsp thumbee neon vfpv3 tls vfpv4 idiva idivt vfpd32 
+CPU implementer	: 0x41
+CPU architecture: 7
+CPU variant	: 0x0
+CPU part	: 0xc07
+CPU revision	: 5
+
+processor	: 1
+model name	: ARMv7 Processor rev 5 (v7l)
+BogoMIPS	: 57.14
+Features	: swp half thumb fastmult vfp edsp thumbee neon vfpv3 tls vfpv4 idiva idivt vfpd32 
+CPU implementer	: 0x41
+CPU architecture: 7
+CPU variant	: 0x0
+CPU part	: 0xc07
+CPU revision	: 5
+
+processor	: 2
+model name	: ARMv7 Processor rev 5 (v7l)
+BogoMIPS	: 57.14
+Features	: swp half thumb fastmult vfp edsp thumbee neon vfpv3 tls vfpv4 idiva idivt vfpd32 
+CPU implementer	: 0x41
+CPU architecture: 7
+CPU variant	: 0x0
+CPU part	: 0xc07
+CPU revision	: 5
+
+processor	: 3
+model name	: ARMv7 Processor rev 5 (v7l)
+BogoMIPS	: 57.14
+Features	: swp half thumb fastmult vfp edsp thumbee neon vfpv3 tls vfpv4 idiva idivt vfpd32 
+CPU implementer	: 0x41
+CPU architecture: 7
+CPU variant	: 0x0
+CPU part	: 0xc07
+CPU revision	: 5
+
+Hardware	: sun8iw11p1
+Revision	: 0000
+Serial		: <hidden>
+
+===== Memory =====
+MemTotal:        2097152 kB
+MemFree:          347980 kB
+Buffers:          172624 kB
+Cached:           712680 kB
+SwapCached:            0 kB
+Active:          1125484 kB
+Inactive:         404196 kB
+Active(anon):     650036 kB
+Inactive(anon):     5352 kB
+Active(file):     475448 kB
+Inactive(file):   398844 kB
+Unevictable:        5472 kB
+Mlocked:             256 kB
+HighTotal:       1458176 kB
+HighFree:         136788 kB
+LowTotal:         638976 kB
+LowFree:          211192 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+RMemTotal:       2065372 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:        649800 kB
+Mapped:           268788 kB
+Shmem:              5796 kB
+Slab:              54560 kB
+SReclaimable:      29616 kB
+SUnreclaim:        24944 kB
+KernelStack:        9896 kB
+PageTables:        22844 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     1032684 kB
+Committed_AS:   29481236 kB
+VmallocTotal:     385024 kB
+VmallocUsed:       66372 kB
+VmallocChunk:     212848 kB
+
+===== Partitions =====
+major minor  #blocks  name
+
+ 179        0   30535680 mmcblk0
+ 179        1   26869760 mmcblk0p1
+ 179        2      16384 mmcblk0p2
+ 179        3          1 mmcblk0p3
+ 179        5      16384 mmcblk0p5
+ 179        6      16384 mmcblk0p6
+ 179        7      16384 mmcblk0p7
+ 259        0      98304 mmcblk0p8
+ 259        1      16384 mmcblk0p9
+ 259        2       8192 mmcblk0p10
+ 259        3      32768 mmcblk0p11
+ 259        4    2097152 mmcblk0p12
+ 259        5      16384 mmcblk0p13
+ 259        6      32768 mmcblk0p14
+ 259        7    1146880 mmcblk0p15
+ 259        8      16384 mmcblk0p16
+ 259        9      16384 mmcblk0p17
+ 259       10      81920 mmcblk0p18
+ 179       16       4096 mmcblk0boot1
+ 179        8       4096 mmcblk0boot0
+   8        0   15633408 sda
+   8        1   15632384 sda1
+
+===== Partition names =====
+total 0
+lrwxrwxrwx 1 root root 20 1970-01-01 03:00 Reserve0 -> /dev/block/mmcblk0p9
+lrwxrwxrwx 1 root root 20 1970-01-01 03:00 UDISK -> /dev/block/mmcblk0p1
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 alog -> /dev/block/mmcblk0p18
+lrwxrwxrwx 1 root root 20 1970-01-01 03:00 boot -> /dev/block/mmcblk0p6
+lrwxrwxrwx 1 root root 20 1970-01-01 03:00 bootloader -> /dev/block/mmcblk0p2
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 cache -> /dev/block/mmcblk0p15
+lrwxrwxrwx 1 root root 20 1970-01-01 03:00 carconfig -> /dev/block/mmcblk0p8
+lrwxrwxrwx 1 root root 20 1970-01-01 03:00 env -> /dev/block/mmcblk0p5
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 metadata -> /dev/block/mmcblk0p16
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 misc -> /dev/block/mmcblk0p13
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 nwdconfig -> /dev/block/mmcblk0p11
+lrwxrwxrwx 1 root root 20 1970-01-01 03:00 nwdprivate -> /dev/block/mmcblk0p7
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 persistent -> /dev/block/mmcblk0p10
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 private -> /dev/block/mmcblk0p17
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 recovery -> /dev/block/mmcblk0p14
+lrwxrwxrwx 1 root root 21 1970-01-01 03:00 system -> /dev/block/mmcblk0p12
+
+===== Mounts =====
+rootfs / rootfs ro 0 0
+tmpfs /dev tmpfs rw,nosuid,relatime,mode=755 0 0
+devpts /dev/pts devpts rw,relatime,mode=600,ptmxmode=000 0 0
+none /dev/cpuctl cgroup rw,relatime,cpu 0 0
+none /dev/cpuset cgroup rw,relatime,cpuset,noprefix,release_agent=/sbin/cpuset_release_agent 0 0
+proc /proc proc rw,relatime,gid=3009,hidepid=2 0 0
+sysfs /sys sysfs rw,relatime 0 0
+debugfs /sys/kernel/debug debugfs rw,relatime 0 0
+pstore /sys/fs/pstore pstore rw,relatime 0 0
+none /acct cgroup rw,relatime,cpuacct 0 0
+tmpfs /mnt tmpfs rw,relatime,mode=755,gid=1000 0 0
+/dev/fuse /mnt/runtime/default/emulated fuse rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+/dev/fuse /mnt/runtime/read/emulated fuse rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+/dev/fuse /mnt/runtime/write/emulated fuse rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+/dev/block/vold/public:8:1 /mnt/media_rw/udisk vfat rw,nosuid,nodev,noexec,relatime,uid=1023,gid=1023,fmask=0000,dmask=0000,allow_utime=0022,codepage=437,iocharset=iso8859-1,shortname=mixed,utf8,errors=remount-ro 0 0
+/dev/fuse /mnt/runtime/default/udisk fuse rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+/dev/fuse /mnt/runtime/read/udisk fuse rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+/dev/fuse /mnt/runtime/write/udisk fuse rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+none /config configfs rw,relatime 0 0
+tmpfs /sensors_cache tmpfs rw,relatime,mode=755,gid=1000 0 0
+/dev/block/by-name/system /system ext4 ro,relatime,data=ordered 0 0
+/dev/block/by-name/carconfig /nwdappconfig ext4 rw,nosuid,nodev,noatime,noauto_da_alloc,errors=panic,data=ordered 0 0
+/dev/block/by-name/cache /cache ext4 rw,nosuid,nodev,noatime,noauto_da_alloc,errors=panic,data=ordered 0 0
+/dev/block/by-name/alog /logger ext4 rw,nosuid,nodev,noatime,noauto_da_alloc,errors=panic,data=ordered 0 0
+/dev/block/by-name/UDISK /data ext4 rw,nosuid,nodev,noatime,noauto_da_alloc,errors=panic,data=ordered 0 0
+/dev/block/by-name/bootloader /bootloader vfat rw,relatime,uid=1000,gid=1000,fmask=0000,dmask=0000,allow_utime=0022,codepage=437,iocharset=iso8859-1,shortname=lower,errors=remount-ro 0 0
+tmpfs /storage tmpfs rw,relatime,mode=755,gid=1000 0 0
+/dev/fuse /storage/emulated fuse rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+/dev/fuse /storage/udisk fuse rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+tmpfs /storage/self tmpfs rw,relatime,mode=755,gid=1000 0 0
+
+===== Kernel modules =====
+xr829_wlan 806 0 - Live 0x00000000
+qn8035 22758 4 - Live 0x00000000
+ft8201 466948 0 - Live 0x00000000
+semi_touch_driver 135610 0 - Live 0x00000000
+hyn_cst3xx_ts 57418 0 - Live 0x00000000
+gt9xx_ts 84672 0 - Live 0x00000000
+xr829_core 473480 1 xr829_wlan, Live 0x00000000
+xr829_mac 202640 1 xr829_core, Live 0x00000000
+pt2313 19213 0 - Live 0x00000000
+rda5807m 21122 0 - Live 0x00000000
+tda7703 33321 0 - Live 0x00000000
+tef6851 33194 0 - Live 0x00000000
+si4754 22470 0 - Live 0x00000000
+nwd_ad_key 45738 0 - Live 0x00000000
+gpio_sunxi 9030 0 - Live 0x00000000
+mali 260359 70 - Live 0x00000000 (O)
+
+===== Loaded module files =====
+total 23592
+-rw-r--r-- 1 root root 1346070 2008-08-01 15:00 8189es.ko
+-rw-r--r-- 1 root root 1285526 2008-08-01 15:00 8189fs.ko
+-rw-r--r-- 1 root root 1830879 2008-08-01 15:00 8723bs.ko
+-rw-r--r-- 1 root root 1812130 2008-08-01 15:00 8723bu.ko
+-rw-r--r-- 1 root root  387608 2008-08-01 15:00 Module.symvers
+-rw-r--r-- 1 root root    9245 2008-08-01 15:00 ad5820_act.ko
+-rw-r--r-- 1 root root   11662 2008-08-01 15:00 af_alg.ko
+-rw-r--r-- 1 root root    8009 2008-08-01 15:00 algif_hash.ko
+-rw-r--r-- 1 root root    6273 2008-08-01 15:00 algif_rng.ko
+-rw-r--r-- 1 root root   11269 2008-08-01 15:00 algif_skcipher.ko
+-rw-r--r-- 1 root root   14165 2008-08-01 15:00 ar0330.ko
+-rw-r--r-- 1 root root  868212 2008-08-01 15:00 bcmdhd.ko
+-rw-r--r-- 1 root root   94944 2008-08-01 15:00 cyttsp5.ko
+-rw-r--r-- 1 root root   65495 2008-08-01 15:00 cyttsp5_device_access.ko
+-rw-r--r-- 1 root root   14260 2008-08-01 15:00 cyttsp5_loader.ko
+-rw-r--r-- 1 root root    8624 2008-08-01 15:00 dw9714_act.ko
+-rw-r--r-- 1 root root  492986 2008-08-01 15:00 ft8201.ko
+-rw-r--r-- 1 root root   14319 2008-08-01 15:00 gpio-sunxi.ko
+-rw-r--r-- 1 root root   34663 2008-08-01 15:00 gspca_main.ko
+-rw-r--r-- 1 root root   21384 2008-08-01 15:00 gt2005.ko
+-rw-r--r-- 1 root root   18365 2008-08-01 15:00 gt82x.ko
+-rw-r--r-- 1 root root  109338 2008-08-01 15:00 gt9xx_ts.ko
+-rw-r--r-- 1 root root   24185 2008-08-01 15:00 hi253.ko
+-rw-r--r-- 1 root root   75560 2008-08-01 15:00 hyn_cst3xx_ts.ko
+-rw-r--r-- 1 root root   14851 2008-08-01 15:00 imx214.ko
+-rw-r--r-- 1 root root    4685 2008-08-01 15:00 ion-kernel-use-demo.ko
+-rw-r--r-- 1 root root  345136 2008-08-01 15:00 mali.ko
+-rw-r--r-- 1 root root    7149 2008-08-01 15:00 mdio-sun4i.ko
+-rw-r--r-- 1 root root 1260205 2008-08-01 15:00 nand.ko
+-rw-r--r-- 1 root root   63143 2008-08-01 15:00 nwd_ad_key.ko
+-rw-r--r-- 1 root root   28386 2008-08-01 15:00 pt2313.ko
+-rw-r--r-- 1 root root   32194 2008-08-01 15:00 qn8035.ko
+-rw-r--r-- 1 root root   30412 2008-08-01 15:00 rda5807m.ko
+-rw-r--r-- 1 root root  152302 2008-08-01 15:00 semi_touch_driver.ko
+-rw-r--r-- 1 root root   31420 2008-08-01 15:00 si4754.ko
+-rw-r--r-- 1 root root   51338 2008-08-01 15:00 ss.ko
+-rw-r--r-- 1 root root    8929 2008-08-01 15:00 sunxi_timer_test.ko
+-rw-r--r-- 1 root root   27767 2008-08-01 15:00 sw-device.ko
+-rw-r--r-- 1 root root   14191 2008-08-01 15:00 t8et5.ko
+-rw-r--r-- 1 root root   42373 2008-08-01 15:00 tda7703.ko
+-rw-r--r-- 1 root root   41847 2008-08-01 15:00 tef6851.ko
+-rw-r--r-- 1 root root  440182 2008-08-01 15:00 xr829_core.ko
+-rw-r--r-- 1 root root  253608 2008-08-01 15:00 xr829_mac.ko
+-rw-r--r-- 1 root root    3582 2008-08-01 15:00 xr829_wlan.ko
+-rw-r--r-- 1 root root  321277 2008-08-01 15:00 xradio_core.ko
+-rw-r--r-- 1 root root  251932 2008-08-01 15:00 xradio_mac.ko
+-rw-r--r-- 1 root root    3583 2008-08-01 15:00 xradio_wlan.ko
+
+===== Recovery files =====
+ls: /cache/recovery: Permission denied
+-rw-r--r-- 1 root root 1942542 2008-08-01 15:00 /system/etc/recovery-resource.dat
+-rw-r--r-- 1 root root  150824 2008-08-01 15:00 /system/recovery-from-boot.p
+
+===== System packages =====
+com.nwd.kernel | 1.9.1 | /system/app/8925_Carkit_KernelService_VP1.9.1/8925_Carkit_KernelService_VP1.9.1.apk
+com.android.providers.telephony | 7.1.1 | /system/priv-app/TelephonyProvider/TelephonyProvider.apk
+com.android.providers.media | 7.1.1 | /system/priv-app/MediaProvider/MediaProvider.apk
+com.android.launcher | 1.1.1.5 | /system/app/com.launcher/com.launcher.apk
+com.android.externalstorage | 7.1.1 | /system/priv-app/ExternalStorageProvider/ExternalStorageProvider.apk
+com.nwd.media.scanner | 1.0.7 | /system/app/CarkitMediaScanner/CarkitMediaScanner.apk
+com.nwd.setting.service | 3.4.1 | /system/app/8925_Carkit_SettingService_VP3.4.1/8925_Carkit_SettingService_VP3.4.1.apk
+com.nwd.backcar | 1.7.0 | /system/app/A20CarkitBackcarService_VP1.7.0/A20CarkitBackcarService_VP1.7.0.apk
+com.android.providers.downloads | 7.1.1 | /system/priv-app/DownloadProvider/DownloadProvider.apk
+com.android.defcontainer | 7.1.1 | /system/priv-app/DefaultContainerService/DefaultContainerService.apk
+com.android.vending | 51.5.21-24 [0] [PR] 916190111 | /data/app/com.android.vending-2/base.apk
+com.nwd.can.help | H.23.07.05 | /system/app/CanHelp/CanHelp.apk
+com.nwd.android.music.ui | 1.0.0.0 | /system/app/com.nwd.android.music.ui/com.nwd.android.music.ui.apk
+com.nwd.can.setting | v.26.01.27A_3.0[2600] | /nwdappconfig/app/.app/CanAllInOne.apk
+com.android.certinstaller | 7.1.1 | /system/app/CertInstaller/CertInstaller.apk
+com.android.setting.gps.monitor | 2.9.8 | /system/app/GPS_Monitor_VP2.9.8/GPS_Monitor_VP2.9.8.apk
+android | 7.1.1 | /system/framework/framework-res.apk
+com.android.car.setting | 1.0.1.3 | /system/app/com.android.car.setting/com.android.car.setting.apk
+com.nwd.android.video.ui | 1.0.0.1 | /system/app/com.nwd.android.video.ui/com.nwd.android.video.ui.apk
+com.nwd.auxin | 1.0.0.21 | /system/app/com.nwd.auxin/com.nwd.auxin.apk
+com.nwd.mycar | V.23.06.16 | /system/app/MyCar.apk
+com.nwd.radio | 1.1.0.3 | /system/app/com.nwd.radio/com.nwd.radio.apk
+com.android.provision | 7.1.1 | /system/priv-app/Provision/Provision.apk
+com.android.statementservice | 1.0 | /system/priv-app/StatementService/StatementService.apk
+com.nwd.bt.music | 1.1.0.2 | /system/app/com.nwd.bt.music/com.nwd.bt.music.apk
+com.nwd.android.phone | 1.1.0.4 | /system/priv-app/com.nwd.android.phone.apk
+com.android.providers.settings | 7.1.1 | /system/priv-app/SettingsProvider/SettingsProvider.apk
+com.android.webview | 52.0.2743.100 | /system/app/webview/webview.apk
+com.android.inputdevices | 7.1.1 | /system/priv-app/InputDevices/InputDevices.apk
+com.nwd.audioset | 20230619.1.1.4.3 | /system/app/DspAdjust1_VP1.4.3/DspAdjust1_VP1.4.3.apk
+com.nwd.filemanager | v.22.05.18 | /system/app/FileManager/FileManager.apk
+com.android.server.telecom | 7.1.1 | /system/priv-app/Telecom/Telecom.apk
+com.android.keychain | 7.1.1 | /system/app/KeyChain/KeyChain.apk
+com.android.chrome | 119.0.6045.193 | /data/app/com.android.chrome-2/base.apk
+com.google.android.gms | 26.17.32 (040300-907773076) | /data/app/com.google.android.gms-1/base.apk
+com.google.android.gsf | 7.0-3037786 | /system/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk
+com.android.packageinstaller | 7.1.1 | /system/priv-app/PackageInstaller/PackageInstaller.apk
+com.android.proxyhandler | 7.1.1 | /system/priv-app/ProxyHandler/ProxyHandler.apk
+com.android.managedprovisioning | 7.1.1 | /system/priv-app/ManagedProvisioning/ManagedProvisioning.apk
+com.nwd.voice.analyze | 1.2.5 | /system/app/CarkitVoiceAnalyze2.0ForOverser/CarkitVoiceAnalyze2.0ForOverser.apk
+com.google.android.gsf.login | 7.0-3037786 | /system/priv-app/GoogleLoginService/GoogleLoginService.apk
+com.android.storagemanager | 7.1.1 | /system/priv-app/StorageManager/StorageManager.apk
+com.android.settings | 7.1.1 | /system/priv-app/Settings/Settings.apk
+com.nwd.radio.service | 2.0.1 | /system/app/8925_Carkit_RadioService_VP2.0.1/8925_Carkit_RadioService_VP2.0.1.apk
+com.nwd.auxin.rear | 1.0 | /system/app/com.nwd.auxin.rear/com.nwd.auxin.rear.apk
+com.bt.bc03 | 2.1.6 | /system/app/BC03BTService_AT+_HdLink_VP2.1.6/BC03BTService_AT+_HdLink_VP2.1.6.apk
+com.nwd.guidebookskin | 1.1.0.2 | /system/app/com.nwd.guidebookskin/com.nwd.guidebookskin.apk
+com.android.vpndialogs | 7.1.1 | /system/priv-app/VpnDialogs/VpnDialogs.apk
+com.android.phone | 7.1.1 | /system/priv-app/TeleService/TeleService.apk
+com.android.shell | 7.1.1 | /system/priv-app/Shell/Shell.apk
+com.nwd.whole.machine | 20230711 | /system/app/NWD_Whole_Machine_Test.apk
+com.android.location.fused | 7.1.1 | /system/priv-app/FusedLocation/FusedLocation.apk
+com.android.systemui | 7.1.1 | /system/priv-app/SystemUI/SystemUI.apk
+com.android.bluetoothmidiservice | 7.1.1 | /system/app/BluetoothMidiService/BluetoothMidiService.apk
+com.nwd.factory.setting | 3.0.0 | /system/app/New_Factory_Setting_VP3.0.0/New_Factory_Setting_VP3.0.0.apk
+com.android.bluetooth | 7.1.1 | /system/app/Bluetooth/Bluetooth.apk
+com.nwd.carad.service | v20.10.14 | /system/app/CaradService/CaradService.apk
+com.android.providers.contacts | 7.1.1 | /system/priv-app/ContactsProvider/ContactsProvider.apk
+com.android.captiveportallogin | 7.1.1 | /system/app/CaptivePortalLogin/CaptivePortalLogin.apk
+com.google.android.inputmethod.latin | 14.2.09.629370537-release-armeabi-v7a | /data/app/com.google.android.inputmethod.latin-2/base.apk
+
+
+===== build.prop =====
+# begin build properties
+# autogenerated by buildinfo.sh
+ro.build.id=NMF27D
+ro.build.display.id=K2001N_NWD_S212909.20230714.142714
+ro.build.version.incremental=20230705
+ro.build.version.sdk=25
+ro.build.version.preview_sdk=0
+ro.build.version.codename=REL
+ro.build.version.all_codenames=REL
+ro.build.version.release=7.1.1
+ro.build.version.security_patch=2017-03-05
+ro.build.version.base_os=
+ro.build.date=2023/07/05[11:21:26]
+ro.build.date.utc=1688527286
+ro.build.type=user
+ro.build.user=fangxy
+ro.build.host=NWD-SERVER-N254
+ro.build.tags=test-keys
+ro.build.flavor=t3_k2001_nwd-user
+ro.product.model=QUAD-CORE T3 k2001-nwd
+ro.product.brand=Allwinner
+ro.product.name=K2001N_NWD_S212909
+ro.product.device=t3-k2001-nwd
+ro.product.board=exdroid
+# ro.product.cpu.abi and ro.product.cpu.abi2 are obsolete,
+# use ro.product.cpu.abilist instead.
+ro.product.cpu.abi=armeabi-v7a
+ro.product.cpu.abi2=armeabi
+ro.product.cpu.abilist=armeabi-v7a,armeabi
+ro.product.cpu.abilist32=armeabi-v7a,armeabi
+ro.product.cpu.abilist64=
+ro.product.manufacturer=Allwinner
+ro.product.locale=en-US
+ro.wifi.channels=
+ro.board.platform=t3
+# ro.build.product is obsolete; use ro.product.device
+ro.build.product=t3-k2001-nwd
+# Do not try to parse description, fingerprint, or thumbprint
+ro.build.description=t3_k2001_nwd-user 7.1.1 NMF27D 20230705 test-keys
+ro.build.fingerprint=Allwinner/t3_k2001_nwd/t3-k2001-nwd:7.1.1/NMF27D/20230705:user/test-keys
+ro.build.characteristics=tablet
+# end build properties
+
+#
+# ADDITIONAL_BUILD_PROPERTIES
+#
+ro.config.ringtone=Ring_Synth_04.ogg
+ro.config.notification_sound=pixiedust.ogg
+ro.carrier=unknown
+ro.config.alarm_alert=Alarm_Classic.ogg
+ro.nwd.base-date.utc=1681203600
+wifi.interface=wlan0
+wifi.supplicant_scan_interval=15
+keyguard.no_require_sim=true
+ro.kernel.android.checkjni=0
+ro.opengles.version=131072
+debug.hwui.render_dirty_regions=false
+persist.sys.strictmode.visual=0
+persist.sys.strictmode.disable=1
+ro.sys.cputype=QuadCore-T3
+ro.product.firmware=V1.0
+drm.service.enabled=true
+ro.sys.widevine_oemcrypto_level=3
+ro.sys.ion_flush_cache_range=1
+service.adb.tcp.port=5555
+ro.adb.secure=0
+persist.service.adb.enable=1
+ro.debuggable=1
+persist.bt.sco.uart=true
+persist.sys.goc=0
+persist.sys.bluetooth_goc=0
+ro.product.platform=K2001N
+ro.lockscreen.disable.default=true
+persist.sys.nobootmusic=1
+sys.nwd.wifi.enable=true
+sys.wake.app.self.start.enable=false
+ro.fastdexopt.enable=false
+ro.fastdexopt.by.both=false
+ro.show.mobile.state.enable=false
+persist.sys.logd.enable=true
+persist.nwd.bms.enable=true
+sys.net.blackwhitelist.enable=true
+sys.system.monitor.enable=false
+sys.task.monitor.enable=false
+sys.process.monitor.enable=false
+sys.cpu.usage.monitor.enable=false
+persist.sys.nwd.hd_camera.ic=pr2000
+persist.sys.call-mode.enable=true
+ro.use.nwd.activate=false
+ro.nwd.set.lcdtype.eanble=true
+ro.sw.embeded.telephony=false
+persist.sys.usb.config=mtp,adb
+rw.logger=0
+ro.zygote.disable_gl_preload=false
+ro.sf.lcd_density=160
+ro.display.sdcard=1
+ro.part.sdcard=1
+ro.sf.nwdrotation=0
+ro.spk_dul.used=false
+ro.config.low_ram=false
+persist.nwd.multi.window.enable=true
+persist.sys.timezone=Asia/Shanghai
+persist.sys.country=CN
+persist.sys.language=zh
+persist.fw.force_adoptable=true
+ro.product.first_api_level=24
+rild.simcom.rndis=1
+rild.libpath=/system/lib/libreference-ril_sim.so
+persist.nwd.touch_chip_type=0
+persist.sys.nwd.dsp.volume=true
+persist.nwd.launcher.default=com.android.launcher
+persist.sys.dalvik.vm.lib.2=libart.so
+dalvik.vm.isa.arm.variant=cortex-a7
+dalvik.vm.isa.arm.features=default
+dalvik.vm.lockprof.threshold=500
+net.bt.name=Android
+dalvik.vm.stack-trace-file=/data/anr/traces.txt
+ro.expect.recovery_id=0xe3629d26add949705f721302e1756fafb6b05c10000000000000000000000000
+ro.allow.s12s2.limit.upgrade=true
+ro.nwd.yirgacheffe=app-liangzhuoxi
+sys.nwd.quicksetting.screenoff=true
+sys.nwd.cts.esd=esdon
+persist.sys.nwd.dsp.low=1
+ro.recovery.mode=mcu
+
+===== All system properties =====
+[audio.input.active]: [AUDIO_CODEC]
+[audio.output.active]: [AUDIO_CODEC,AUDIO_I2S]
+[dalvik.vm.appimageformat]: [lz4]
+[dalvik.vm.dex2oat-Xms]: [64m]
+[dalvik.vm.dex2oat-Xmx]: [512m]
+[dalvik.vm.heapgrowthlimit]: [192m]
+[dalvik.vm.heapmaxfree]: [4m]
+[dalvik.vm.heapminfree]: [512k]
+[dalvik.vm.heapsize]: [384m]
+[dalvik.vm.heapstartsize]: [16m]
+[dalvik.vm.heaptargetutilization]: [0.75]
+[dalvik.vm.image-dex2oat-Xms]: [64m]
+[dalvik.vm.image-dex2oat-Xmx]: [64m]
+[dalvik.vm.isa.arm.features]: [default]
+[dalvik.vm.isa.arm.variant]: [cortex-a7]
+[dalvik.vm.lockprof.threshold]: [500]
+[dalvik.vm.stack-trace-file]: [/data/anr/traces.txt]
+[dalvik.vm.usejit]: [true]
+[dalvik.vm.usejitprofiles]: [true]
+[debug.atrace.tags.enableflags]: [0]
+[debug.force_rtl]: [0]
+[debug.hwui.render_dirty_regions]: [false]
+[dev.bootcomplete]: [1]
+[drm.service.enabled]: [true]
+[gsm.current.phone-type]: [1]
+[gsm.network.type]: [Unknown]
+[gsm.operator.alpha]: []
+[gsm.operator.iso-country]: []
+[gsm.operator.isroaming]: [false]
+[gsm.operator.numeric]: []
+[gsm.sim.operator.alpha]: []
+[gsm.sim.operator.iso-country]: []
+[gsm.sim.operator.numeric]: []
+[gsm.sim.state]: [NOT_READY]
+[init.svc.adbd]: [running]
+[init.svc.audioserver]: [running]
+[init.svc.boot_init]: [stopped]
+[init.svc.bootanim]: [stopped]
+[init.svc.cameraserver]: [running]
+[init.svc.checkGpsIc]: [stopped]
+[init.svc.cmdservice]: [stopped]
+[init.svc.console]: [running]
+[init.svc.debuggerd]: [running]
+[init.svc.del_route]: [stopped]
+[init.svc.drm]: [running]
+[init.svc.flash_recovery]: [stopped]
+[init.svc.gocsdk]: [stopped]
+[init.svc.gocsdk_xr829]: [running]
+[init.svc.hd_camera_d]: [stopped]
+[init.svc.healthd]: [running]
+[init.svc.insmodlate]: [stopped]
+[init.svc.installd]: [running]
+[init.svc.keystore]: [running]
+[init.svc.lmkd]: [running]
+[init.svc.logd]: [running]
+[init.svc.logd-reinit]: [stopped]
+[init.svc.mdnsd]: [stopped]
+[init.svc.media]: [running]
+[init.svc.mediacodec]: [running]
+[init.svc.mediadrm]: [running]
+[init.svc.mediaextractor]: [running]
+[init.svc.mfi_det]: [stopped]
+[init.svc.netd]: [running]
+[init.svc.outputkernellog]: [stopped]
+[init.svc.outputlogcatlog]: [stopped]
+[init.svc.p2p_supplicant]: [running]
+[init.svc.servicemanager]: [running]
+[init.svc.startgps]: [running]
+[init.svc.surfaceflinger]: [running]
+[init.svc.touch_driver]: [stopped]
+[init.svc.tvout_disable]: [stopped]
+[init.svc.tvout_enable]: [stopped]
+[init.svc.ueventd]: [running]
+[init.svc.update_config]: [stopped]
+[init.svc.vold]: [running]
+[init.svc.z-link]: [stopped]
+[init.svc.zygote]: [running]
+[keyguard.no_require_sim]: [true]
+[lmk.autocalc]: [false]
+[logd.logpersistd]: [clear]
+[logd.logpersistd.buffer]: []
+[net.bt.name]: [Android]
+[net.change]: [net.dns5]
+[net.dns1]: [10.58.151.246]
+[net.dns2]: [2001:4860:4860::6464]
+[net.dns3]: [2001:4860:4860::64]
+[net.dns4]: [2001:67c:2b0::4]
+[net.dns5]: [2001:67c:2b0::6]
+[net.hostname]: <hidden>
+[net.qtaguid_enabled]: [1]
+[net.tcp.default_init_rwnd]: [60]
+[persist.bt.lmp.version]: [07.0D.12]
+[persist.bt.sco.uart]: [true]
+[persist.fw.force_adoptable]: [true]
+[persist.logd.logpersistd]: []
+[persist.logd.logpersistd.buffer]: []
+[persist.logd.size]: []
+[persist.nwd.audiophase]: [0]
+[persist.nwd.bms.enable]: [true]
+[persist.nwd.launcher.default]: [com.android.launcher]
+[persist.nwd.multi.window.enable]: [true]
+[persist.nwd.touch_chip_type]: [0]
+[persist.service.adb.enable]: [1]
+[persist.service.bdroid.bdaddr]: <hidden>
+[persist.sys.backcar.di.enable]: [0]
+[persist.sys.bluetooth_goc]: [1]
+[persist.sys.boot.first]: [false]
+[persist.sys.bt.customer]: [nwd]
+[persist.sys.call-mode.enable]: [true]
+[persist.sys.country]: []
+[persist.sys.dalvik.vm.lib.2]: [libart.so]
+[persist.sys.firstboot]: [0]
+[persist.sys.goc]: [0]
+[persist.sys.i2s]: [0]
+[persist.sys.imei]: <hidden>
+[persist.sys.install.enable]: [true]
+[persist.sys.language]: []
+[persist.sys.locale]: [en-US]
+[persist.sys.localevar]: []
+[persist.sys.logd.enable]: [true]
+[persist.sys.meid]: <hidden>
+[persist.sys.navi_set_by_app]: [com.google.android.apps.maps]
+[persist.sys.nobootmusic]: [1]
+[persist.sys.nwd.double.mic]: [1]
+[persist.sys.nwd.dsp.low]: [1]
+[persist.sys.nwd.dsp.volume]: [true]
+[persist.sys.nwd.gps-hw.version]: [zkwAT6558R]
+[persist.sys.nwd.hacamera.ctrl]: [none]
+[persist.sys.nwd.hd_camera.ic]: [pr2000]
+[persist.sys.nwd.local.modified]: [true]
+[persist.sys.nwd.mono360.enable]: [0]
+[persist.sys.nwd.mw.ctrl]: [WM_3G]
+[persist.sys.nwd.mw.module]: []
+[persist.sys.nwd.steam.state]: [0]
+[persist.sys.nwd.support.didisrv]: [0]
+[persist.sys.nwd.tve.std]: [PAL]
+[persist.sys.ori_music_volume]: [15]
+[persist.sys.phonebook]: [1]
+[persist.sys.profiler_ms]: [0]
+[persist.sys.strictmode.disable]: [1]
+[persist.sys.strictmode.visual]: [0]
+[persist.sys.tfpath.flag]: [0]
+[persist.sys.timezone]: [Asia/Kuwait]
+[persist.sys.usb.config]: [mtp,adb]
+[persist.sys.usdcam]: []
+[persist.sys.wake_start_wifi]: [true]
+[persist.sys.wake_start_wifihot]: [false]
+[persist.sys.webview.vmsize]: [104857600]
+[persist.zj.BTmac]: <hidden>
+[pm.dexopt.ab-ota]: [speed-profile]
+[pm.dexopt.bg-dexopt]: [speed-profile]
+[pm.dexopt.boot]: [verify-profile]
+[pm.dexopt.core-app]: [speed]
+[pm.dexopt.first-boot]: [interpret-only]
+[pm.dexopt.forced-dexopt]: [speed]
+[pm.dexopt.install]: [interpret-only]
+[pm.dexopt.nsys-library]: [speed]
+[pm.dexopt.shared-apk]: [speed]
+[rild.libpath]: [/system/lib/libreference-ril_sim.so]
+[rild.simcom.rndis]: [1]
+[ro.adb.secure]: [1]
+[ro.allow.mock.location]: [0]
+[ro.allow.s12s2.limit.upgrade]: [true]
+[ro.baseband]: [unknown]
+[ro.board.platform]: [t3]
+[ro.boot.dram_750m]: [0]
+[ro.boot.emmc.cid.value]: <hidden>
+[ro.boot.hardware]: [sun8iw11p1]
+[ro.boot.lcd_type]: [0]
+[ro.boot.selinux]: [disabled]
+[ro.boot.serialno]: <hidden>
+[ro.bootimage.build.date]: [Wed Jul 5 11:21:26 CST 2023]
+[ro.bootimage.build.date.utc]: [1688527286]
+[ro.bootimage.build.fingerprint]: [Allwinner/t3_k2001_nwd/t3-k2001-nwd:7.1.1/NMF27D/20230705:user/test-keys]
+[ro.bootloader]: [unknown]
+[ro.bootmode]: [unknown]
+[ro.build.characteristics]: [tablet]
+[ro.build.date]: [2023/07/05[11:17:53]]
+[ro.build.date.utc]: [1688527073]
+[ro.build.description]: [t3_k2001_nwd-user 7.1.1 NMF27D 20230705 test-keys]
+[ro.build.display.id]: [K2001N_NWD_S212909.20230714.142714]
+[ro.build.fingerprint]: [Allwinner/t3_k2001_nwd/t3-k2001-nwd:7.1.1/NMF27D/20230705:user/test-keys]
+[ro.build.flavor]: [t3_k2001_nwd-user]
+[ro.build.host]: [NWD-SERVER-N254]
+[ro.build.id]: [NMF27D]
+[ro.build.product]: [t3-k2001-nwd]
+[ro.build.tags]: [test-keys]
+[ro.build.type]: [user]
+[ro.build.user]: [fangxy]
+[ro.build.version.all_codenames]: [REL]
+[ro.build.version.base_os]: []
+[ro.build.version.codename]: [REL]
+[ro.build.version.incremental]: [20230705]
+[ro.build.version.preview_sdk]: [0]
+[ro.build.version.release]: [7.1.1]
+[ro.build.version.sdk]: [25]
+[ro.build.version.security_patch]: [2017-03-05]
+[ro.carrier]: [unknown]
+[ro.config.alarm_alert]: [Alarm_Classic.ogg]
+[ro.config.low_ram]: [false]
+[ro.config.notification_sound]: [pixiedust.ogg]
+[ro.config.ringtone]: [Ring_Synth_04.ogg]
+[ro.config.zram.support]: [true]
+[ro.crypto.state]: [unsupported]
+[ro.dalvik.vm.native.bridge]: [0]
+[ro.debuggable]: [1]
+[ro.device_owner]: [false]
+[ro.display.sdcard]: [1]
+[ro.expect.recovery_id]: [0xe3629d26add949705f721302e1756fafb6b05c10000000000000000000000000]
+[ro.fastdexopt.by.both]: [false]
+[ro.fastdexopt.enable]: [false]
+[ro.fstab.name]: [fstab.sun8iw11p1]
+[ro.hardware]: [sun8iw11p1]
+[ro.kernel.android.checkjni]: [0]
+[ro.lockscreen.disable.default]: [true]
+[ro.nwd.base-date.utc]: [1681203600]
+[ro.nwd.build.mode]: [release]
+[ro.nwd.config.path]: [/nwdappconfig]
+[ro.nwd.emmc_type]: [OTHER]
+[ro.nwd.internal.path]: [/mnt/media_rw/sdcard]
+[ro.nwd.mapcard.path]: [/mnt/media_rw/mapcard]
+[ro.nwd.mediacard.path]: [/mnt/media_rw/card]
+[ro.nwd.set.lcdtype.eanble]: [true]
+[ro.nwd.super.speed.up]: [true]
+[ro.nwd.usb1.path]: [/mnt/media_rw/udisk]
+[ro.nwd.usb2.path]: [/mnt/media_rw/udiskh]
+[ro.nwd.usb3.path]: [/mnt/media_rw/udisk3]
+[ro.nwd.yirgacheffe]: [app-liangzhuoxi]
+[ro.opengles.version]: [131072]
+[ro.part.sdcard]: [1]
+[ro.product.board]: [exdroid]
+[ro.product.brand]: [Allwinner]
+[ro.product.cpu.abi]: [armeabi-v7a]
+[ro.product.cpu.abi2]: [armeabi]
+[ro.product.cpu.abilist]: [armeabi-v7a,armeabi]
+[ro.product.cpu.abilist32]: [armeabi-v7a,armeabi]
+[ro.product.cpu.abilist64]: []
+[ro.product.device]: [t3-k2001-nwd]
+[ro.product.firmware]: [V1.0]
+[ro.product.first_api_level]: [24]
+[ro.product.indent]: [827817259,687027456,698292682,864334187,536264133]
+[ro.product.locale]: [en-US]
+[ro.product.manufacturer]: [Allwinner]
+[ro.product.model]: [QUAD-CORE T3 k2001-nwd]
+[ro.product.name]: [K2001N_NWD_S212909]
+[ro.product.nwd.customer]: [K2001N_NWD_S212909]
+[ro.product.nwd.platform]: [K20N]
+[ro.product.nwd.version]: [1.00]
+[ro.product.platform]: [K2001N]
+[ro.product.version]: [v0.01]
+[ro.ramsize]: [2048M]
+[ro.recovery.mode]: [mcu]
+[ro.recovery_id]: [0xe3629d26add949705f721302e1756fafb6b05c10000000000000000000000000]
+[ro.revision]: [0]
+[ro.run.ramconfig]: [8]
+[ro.runtime.firstboot]: [1641013225957]
+[ro.secure]: [1]
+[ro.serialno]: <hidden>
+[ro.sf.lcd_density]: [160]
+[ro.sf.nwdrotation]: [0]
+[ro.show.mobile.state.enable]: [false]
+[ro.spk_dul.used]: [false]
+[ro.sw.embeded.telephony]: [false]
+[ro.sys.cputype]: [QuadCore-T3]
+[ro.sys.ion_flush_cache_range]: [1]
+[ro.sys.widevine_oemcrypto_level]: [3]
+[ro.use.nwd.activate]: [false]
+[ro.wifi.channels]: []
+[ro.zygote]: [zygote32]
+[ro.zygote.disable_gl_preload]: [false]
+[rw.logger]: [0]
+[rw.zlink.bt.name]: [BC8-Android]
+[rw.zlink.channel]: [nuoweida]
+[rw.zlink.hu.acc]: [false]
+[rw.zlink.resize]: [false]
+[security.perf_harden]: [1]
+[selinux.reload_policy]: [1]
+[service.adb.tcp.port]: [5555]
+[service.bootanim.exit]: [1]
+[sys.boost_up_perf.displays]: [2]
+[sys.boot_completed]: [1]
+[sys.clear.app.persist.enable]: [true]
+[sys.cpu.usage.monitor.enable]: [false]
+[sys.cur-method.package]: [com.google.android.inputmethod.latin]
+[sys.forcegles]: [0]
+[sys.gps.nmea.time]: [1641126602335]
+[sys.lights_leds]: [1]
+[sys.lmk.adj]: [0,100,200,300,900,906]
+[sys.lmk.minfree]: [18432,23040,27648,32256,36864,46080]
+[sys.mem.opt]: [true]
+[sys.net.blackwhitelist.enable]: [true]
+[sys.nwd.boot.completed]: [1]
+[sys.nwd.boot.init]: [1]
+[sys.nwd.boot.start]: [false]
+[sys.nwd.bt.phone.state]: [0]
+[sys.nwd.bt_call]: [end]
+[sys.nwd.cmd.start]: [false]
+[sys.nwd.cts.esd]: [esdon]
+[sys.nwd.cur.pkg]: [com.carcheck.app]
+[sys.nwd.disable.media.scan]: [false]
+[sys.nwd.focus.app.pid]: [8826]
+[sys.nwd.gps-hw.version]: [0x40]
+[sys.nwd.hw.has.dsp]: [0]
+[sys.nwd.insmod.touch]: [0]
+[sys.nwd.kernel.log.enable]: [0]
+[sys.nwd.logcat.log.enable]: [0]
+[sys.nwd.mcu.state]: [1]
+[sys.nwd.mfi.status]: [false]
+[sys.nwd.power.on]: [true]
+[sys.nwd.quicksetting.screenoff]: [true]
+[sys.nwd.sh.del.route]: [1]
+[sys.nwd.sh.touch]: [1]
+[sys.nwd.support.carplay]: [false]
+[sys.nwd.support.hicar]: [false]
+[sys.nwd.system.ui.enable]: [true]
+[sys.nwd.tvout.enable]: [1]
+[sys.nwd.update.config]: [1]
+[sys.nwd.usbipod]: [false]
+[sys.nwd.wifi.enable]: [true]
+[sys.process.monitor.enable]: [false]
+[sys.start.gps.time]: [1641126287941,2022-01-02 15:24:47]
+[sys.sysctl.tcp_def_init_rwnd]: [60]
+[sys.system.monitor.enable]: [false]
+[sys.task.monitor.enable]: [false]
+[sys.usb.config]: [mtp,adb]
+[sys.usb.configfs]: [0]
+[sys.usb.state]: [mtp,adb]
+[sys.wake.app.self.start.enable]: [false]
+[vold.has_adoptable]: [0]
+[wifi.interface]: [wlan0]
+[wifi.supplicant_scan_interval]: [15]
+[wlan.driver.status]: [ok]
+[wlan.hardware.info]: [xradio:xr829]
+[zj.phonelink.type]: [none]
+[zygote.mount_fs_data_done]: [1]

@@ -1,0 +1,6 @@
+{
+  "name": "ApexOBD",
+  "description": "Automotive OBD-II diagnostic cockpit with live Canvas gauges, DTC & Mode $06 decoder, waveform charts, trip/acceleration timer, PDF health reports, and built-in ELM327 simulator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

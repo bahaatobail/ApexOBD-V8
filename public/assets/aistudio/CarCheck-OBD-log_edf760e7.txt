@@ -1,0 +1,52 @@
+Car Check 2.0 OBDII probe
+Time (unit clock): 2022-01-02 15:36:56
+Unit: K2001N_NWD_S212909.20230714.142714, API 25
+Adapter: OBDII
+Address: <hidden>
+device.type: 2 DEVICE_TYPE_LE (ignored)
+bondState: 10 not paired
+
+STEPS
+[FAIL] createBond()  [19 ms]
+       returned false, PIN 1234, bondState now 10
+       exception: java.lang.NullPointerException
+       message: Attempt to invoke virtual method 'android.os.Message com.android.bluetooth.btservice.BondStateMachine.obtainMessage(int)' on a null object reference
+[OK]   cached UUIDs  [0 ms]
+       null
+[FAIL] fetchUuidsWithSdp()  [6025 ms]
+       returned true, UUIDs now null
+       note: no answer in 6 s. Not a failure of SPP: the test goes on.
+[OK]   cancelDiscovery() + 300 ms pause  [300 ms]
+       returned true
+[OK]   createRfcommSocketToServiceRecord(00001101-0000-1000-8000-00805f9b34fb)  [5 ms]
+       connected
+[OK]   ATZ  [1801 ms]
+       raw reply: ELM327 v2.1\r\n>
+[OK]   ATI  [57 ms]
+       raw reply: ATI\rELM327 v2.1\r\n>
+[OK]   ATE0  [74 ms]
+       raw reply: ATE0\rOK\r\n>
+[OK]   ATL0  [162 ms]
+       raw reply: OK\r>
+[OK]   ATS0  [67 ms]
+       raw reply: OK\r>
+[OK]   ATDPN  [99 ms]
+       raw reply: A0\r>
+[OK]   ATSP6  [74 ms]
+       raw reply: OK\r>
+[OK]   ATSP0  [157 ms]
+       raw reply: OK\r>
+[OK]   0100  [203 ms]
+       raw reply: SEARCHING...\r4100BE3EB013\r\r>
+[OK]   0902  [110 ms]
+       raw reply: 014\r0:4902<VIN hidden, 49 characters>
+[OK]   ATRV  [84 ms]
+       raw reply: 14.0V\r>
+[OK]   ATDPN  [46 ms]
+       raw reply: A6\r>
+[OK]   010C  [153 ms]
+       raw reply: 410C1550\r\r>
+[OK]   0105  [153 ms]
+       raw reply: 410540\r\r>
+
+RESULT: Everything works over Bluetooth Classic (SPP): adapter and car. An app that still cannot connect has a fault of its own, or another app is holding the adapter.

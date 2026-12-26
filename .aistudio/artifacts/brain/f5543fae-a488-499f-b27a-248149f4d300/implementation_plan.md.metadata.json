@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan to import the offline VehiclesDB dataset (6,861 cars and vans across 381 makes) keyed by canonical IDs into a dedicated Room database with a Make dropdown, search bar, model list, and required CC BY 4.0 attribution.",
+  "updatedAt": "2026-12-20T00:06:17.072742784Z",
+  "requestFeedback": true,
+  "userFacing": true
+}
